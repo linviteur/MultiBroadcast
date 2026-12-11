@@ -38,10 +38,14 @@ target_sources(
   PRIVATE
     src/AppSettings.cpp
     src/AppSettings.hpp
+    src/CheckDialog.cpp
+    src/CheckDialog.hpp
     src/Dialogs.cpp
     src/Dialogs.hpp
     src/Engine.cpp
     src/Engine.hpp
+    src/Health.cpp
+    src/Health.hpp
     src/Lang.cpp
     src/Lang.hpp
     src/MainWindow.cpp
@@ -58,6 +62,8 @@ target_sources(
     src/SourceFactory.hpp
     src/StreamManager.cpp
     src/StreamManager.hpp
+    src/SystemCheck.cpp
+    src/SystemCheck.hpp
     src/Theme.cpp
     src/Theme.hpp
     src/main.cpp

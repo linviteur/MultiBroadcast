@@ -101,9 +101,31 @@ jobs:
           Copy-Item "$($crt.FullName)\*.dll" dist/bin/64bit/ -Force
           Get-ChildItem dist/bin/64bit | Select-Object Name, Length | Format-Table -AutoSize
 
+      - name: Add the Qt plugins OBS does not ship (secure internet, picture formats)
+        run: |
+          $qt = Get-ChildItem obs/.deps -Directory -Filter 'obs-deps-qt6-*-x64' | Select-Object -First 1
+          if (-not $qt) { throw "Qt dependencies folder not found" }
+          foreach ($kind in 'tls', 'imageformats', 'iconengines', 'styles') {
+            $src = Join-Path $qt.FullName "plugins/$kind"
+            if (-not (Test-Path $src)) { Write-Host "No $kind plugins in $($qt.Name)"; continue }
+            $dst = "dist/bin/64bit/$kind"
+            New-Item -ItemType Directory -Force $dst | Out-Null
+            $all = Get-ChildItem $src -Filter *.dll
+            foreach ($f in $all) {
+              # Skip debug builds (name ending in "d" next to a release twin).
+              $base = $f.BaseName
+              if ($base.EndsWith('d') -and ($all.BaseName -contains $base.Substring(0, $base.Length - 1))) { continue }
+              Copy-Item $f.FullName $dst -Force
+              Write-Host "Added $kind/$($f.Name)"
+            }
+          }
+
       - name: Check the program is there
         run: |
           if (-not (Test-Path dist/bin/64bit/MultiBroadcast.exe)) { throw "MultiBroadcast.exe missing" }
+          foreach ($f in 'Qt6Network.dll', 'platforms/qwindows.dll', 'tls/qschannelbackend.dll', 'obs.dll') {
+            if (-not (Test-Path "dist/bin/64bit/$f")) { throw "$f missing" }
+          }
           Get-ChildItem dist -Directory | Format-Table Name
           Get-ChildItem dist/core -Directory -ErrorAction SilentlyContinue | Format-Table Name
 

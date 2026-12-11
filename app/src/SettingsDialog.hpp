@@ -9,6 +9,12 @@ class QLabel;
 class QLineEdit;
 class QSpinBox;
 
+// Applies the resolutions / FPS saved in AppSettings to the engine if they
+// differ from what runs now. While live, recording or testing it changes
+// nothing (and says so, unless quiet: then it is retried after the live).
+// Returns false if the engine refused the change.
+bool applyVideoSettings(QWidget *parent, bool quiet = false);
+
 class SettingsDialog : public QDialog {
 	Q_OBJECT
 public:

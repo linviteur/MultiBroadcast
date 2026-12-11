@@ -324,6 +324,12 @@ bool StreamManager::encodersBusy() const
 	return audioEnc && obs_encoder_active(audioEnc);
 }
 
+bool StreamManager::layoutEncoding(Layout l) const
+{
+	const auto &e = videoEnc[int(l)];
+	return e && obs_encoder_active(e);
+}
+
 QString StreamManager::activeEncoderName() const
 {
 	const char *name = encoderId.isEmpty() ? nullptr : obs_encoder_get_display_name(encoderId.toUtf8().constData());
@@ -346,6 +352,10 @@ void StreamManager::releaseAll()
 		obs_output_force_stop(o);
 	recOutputs.clear();
 	recSignals.clear();
+	for (auto &o : testOutputs)
+		obs_output_force_stop(o);
+	testOutputs.clear();
+	testing = false;
 	for (const auto &d : dests) {
 		d->signals_.clear();
 		if (d->output && obs_output_active(d->output))
@@ -536,8 +546,7 @@ void StreamManager::checkAllStopped()
 	if (userStopping) {
 		live = false;
 		userStopping = false;
-		if (!recording)
-			statsTimer.stop();
+		stopStatsIfIdle();
 		emit liveChanged(false);
 	}
 }
@@ -546,6 +555,11 @@ bool StreamManager::startLive(QString *error)
 {
 	if (live)
 		return true;
+	if (testing) {
+		if (error)
+			*error = T("mb.test.busy");
+		return false;
+	}
 
 	std::vector<Destination *> targets;
 	for (const auto &d : dests) {
@@ -696,8 +710,7 @@ void StreamManager::stopRecording()
 	recOutputs.clear();
 	recSignals.clear();
 	recording = false;
-	if (!live)
-		statsTimer.stop();
+	stopStatsIfIdle();
 	emit recordingChanged(false);
 }
 
@@ -709,6 +722,88 @@ qint64 StreamManager::recordSeconds() const
 QString StreamManager::lastRecordingFolder() const
 {
 	return recFolder.isEmpty() ? AppSettings::recFolder() : recFolder;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Test mode                                                                 */
+
+bool StreamManager::startTest(QString *error)
+{
+	if (testing)
+		return true;
+	if (live) {
+		if (error)
+			*error = T("mb.test.whilelive");
+		return false;
+	}
+	if (!ensureEncoders(error))
+		return false;
+
+	// Encode the layouts the enabled platforms use (both if none is on yet).
+	bool used[kLayoutCount] = {false, false};
+	for (const auto &d : dests)
+		if (d->enabled)
+			used[int(d->layout)] = true;
+	if (!used[0] && !used[1])
+		used[0] = used[1] = true;
+
+	testOutputs.clear();
+	for (int i = 0; i < kLayoutCount; ++i) {
+		if (!used[i])
+			continue;
+		OBSOutputAutoRelease out =
+			obs_output_create("null_output", i == 0 ? "Test 16:9" : "Test 9:16", nullptr, nullptr);
+		if (!out)
+			continue;
+		obs_output_set_video_encoder(out, videoEnc[i]);
+		obs_output_set_audio_encoder(out, audioEnc, 0);
+		if (!obs_output_start(out)) {
+			const char *le = obs_output_get_last_error(out);
+			if (error)
+				*error = le ? QString::fromUtf8(le) : T("mb.err.encode");
+			for (auto &o : testOutputs)
+				obs_output_stop(o);
+			testOutputs.clear();
+			return false;
+		}
+		testOutputs.push_back(std::move(out));
+	}
+	if (testOutputs.empty()) {
+		if (error)
+			*error = T("mb.err.generic");
+		return false;
+	}
+	blog(LOG_INFO, "[MultiBroadcast] Test mode started (%d layout(s), encoder %s)", int(testOutputs.size()),
+	     encoderId.toUtf8().constData());
+	testing = true;
+	testStart = QDateTime::currentSecsSinceEpoch();
+	statsTimer.start();
+	emit testChanged(true);
+	return true;
+}
+
+void StreamManager::stopTest()
+{
+	if (!testing)
+		return;
+	for (auto &o : testOutputs)
+		obs_output_stop(o);
+	testOutputs.clear();
+	testing = false;
+	blog(LOG_INFO, "[MultiBroadcast] Test mode stopped");
+	stopStatsIfIdle();
+	emit testChanged(false);
+}
+
+qint64 StreamManager::testSeconds() const
+{
+	return testing ? QDateTime::currentSecsSinceEpoch() - testStart : 0;
+}
+
+void StreamManager::stopStatsIfIdle()
+{
+	if (!live && !recording && !testing)
+		statsTimer.stop();
 }
 
 /* ------------------------------------------------------------------------- */

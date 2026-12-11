@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "SettingsDialog.hpp"
 #include "AppSettings.hpp"
+#include "CheckDialog.hpp"
 #include "Engine.hpp"
 #include "Lang.hpp"
 #include "SceneModel.hpp"
@@ -19,6 +20,8 @@
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 {
@@ -90,6 +93,13 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 	uploadHint->setWordWrap(true);
 	uploadHint->setObjectName(QStringLiteral("hint"));
 	sf->addRow(QString(), uploadHint);
+	auto *checkBtn = new QPushButton(T("mb.check.open"), stream);
+	connect(checkBtn, &QPushButton::clicked, this, [this]() {
+		CheckDialog d(this);
+		if (d.exec() == QDialog::Accepted)
+			load(); // show the values that were just applied
+	});
+	sf->addRow(QString(), checkBtn);
 	tabs->addTab(stream, T("mb.set.stream"));
 	for (QSpinBox *s : {hBitrate, vBitrate, aBitrate})
 		connect(s, &QSpinBox::valueChanged, this, &SettingsDialog::updateUploadHint);
@@ -188,11 +198,6 @@ void SettingsDialog::save()
 	if (tr != e.transitionType())
 		e.setTransitionType(tr);
 
-	const bool busy = StreamManager::get().isLive() || StreamManager::get().isRecording();
-	const QString oldH = s.value("video/hres", "1920x1080").toString();
-	const QString oldV = s.value("video/vres", "1080x1920").toString();
-	const int oldFps = AppSettings::fps();
-
 	s.setValue("video/hres", hRes->currentData().toString());
 	s.setValue("video/vres", vRes->currentData().toString());
 	s.setValue("video/fps", fps->currentData().toInt());
@@ -205,20 +210,37 @@ void SettingsDialog::save()
 	s.setValue("record/layouts", recLayouts->currentData().toString());
 	s.sync();
 
-	const bool videoChanged = oldH != hRes->currentData().toString() || oldV != vRes->currentData().toString() ||
-				  oldFps != fps->currentData().toInt();
-	if (videoChanged) {
-		if (busy) {
-			QMessageBox::information(this, T("mb.settings"), T("mb.set.applylive"));
-		} else {
-			QString err;
-			const QSize oldSizes[2] = {e.canvasSize(Layout::Horizontal), e.canvasSize(Layout::Vertical)};
-			StreamManager::get().releaseEncoders();
-			if (e.resetVideo(&err)) {
-				SceneModel::get().rescale(Layout::Horizontal, oldSizes[0], e.canvasSize(Layout::Horizontal));
-				SceneModel::get().rescale(Layout::Vertical, oldSizes[1], e.canvasSize(Layout::Vertical));
-			} else
-				QMessageBox::warning(this, T("mb.error"), T("mb.set.reseterr").arg(err));
-		}
+	applyVideoSettings(this);
+}
+
+bool applyVideoSettings(QWidget *parent, bool quiet)
+{
+	Engine &e = Engine::get();
+	obs_video_info ovi = {};
+	const bool haveVideo = obs_get_video_info(&ovi);
+	const bool changed = !haveVideo || e.canvasSize(Layout::Horizontal) != AppSettings::hResolution() ||
+			     e.canvasSize(Layout::Vertical) != AppSettings::vResolution() ||
+			     int(ovi.fps_num / std::max(1u, ovi.fps_den)) != AppSettings::fps();
+	if (!changed)
+		return true;
+
+	StreamManager &sm = StreamManager::get();
+	if (sm.isLive() || sm.isRecording() || sm.isTesting() || sm.encodersBusy()) {
+		if (!quiet)
+			QMessageBox::information(parent, T("mb.settings"), T("mb.set.applylive"));
+		return true;
 	}
+	QString err;
+	const QSize oldSizes[2] = {e.canvasSize(Layout::Horizontal), e.canvasSize(Layout::Vertical)};
+	sm.releaseEncoders();
+	if (!e.resetVideo(&err)) {
+		blog(LOG_WARNING, "[MultiBroadcast] Video reset failed: %s", err.toUtf8().constData());
+		if (!quiet)
+			QMessageBox::warning(parent, T("mb.error"), T("mb.set.reseterr").arg(err));
+		return false;
+	}
+	blog(LOG_INFO, "[MultiBroadcast] Video settings applied");
+	SceneModel::get().rescale(Layout::Horizontal, oldSizes[0], e.canvasSize(Layout::Horizontal));
+	SceneModel::get().rescale(Layout::Vertical, oldSizes[1], e.canvasSize(Layout::Vertical));
+	return true;
 }

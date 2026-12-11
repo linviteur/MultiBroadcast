@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "MainWindow.hpp"
 #include "AppSettings.hpp"
+#include "CheckDialog.hpp"
 #include "Dialogs.hpp"
+#include "Health.hpp"
 #include "Lang.hpp"
 #include "Panels.hpp"
 #include "PreviewWidget.hpp"
@@ -30,6 +32,8 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 #ifndef MB_VERSION
 #define MB_VERSION "dev"
@@ -114,11 +118,21 @@ MainWindow::MainWindow()
 	StreamManager &sm = StreamManager::get();
 	connect(&sm, &StreamManager::liveChanged, this, &MainWindow::updateLiveUi);
 	connect(&sm, &StreamManager::recordingChanged, this, &MainWindow::updateLiveUi);
+	connect(&sm, &StreamManager::testChanged, this, &MainWindow::updateLiveUi);
+	// Video settings changed during a live are applied once everything has stopped.
+	auto applyLater = [this](bool on) {
+		if (!on)
+			QTimer::singleShot(2500, this, [this]() { applyVideoSettings(this, true); });
+	};
+	connect(&sm, &StreamManager::liveChanged, this, applyLater);
+	connect(&sm, &StreamManager::recordingChanged, this, applyLater);
+	connect(&sm, &StreamManager::testChanged, this, applyLater);
 
 	setActiveLayout(Layout::Horizontal);
 	refreshScenes();
 	refreshSources();
 	updateLiveUi();
+	QTimer::singleShot(1200, this, &MainWindow::offerFirstCheck);
 }
 
 MainWindow::~MainWindow()
@@ -147,6 +161,13 @@ QWidget *MainWindow::buildTopBar()
 	liveTime->setObjectName(QStringLiteral("liveTime"));
 	h->addWidget(liveTime);
 
+	testBtn = new QPushButton(bar);
+	testBtn->setObjectName(QStringLiteral("topButton"));
+	testBtn->setCursor(Qt::PointingHandCursor);
+	testBtn->setToolTip(T("mb.test.tip"));
+	connect(testBtn, &QPushButton::clicked, this, &MainWindow::onTest);
+	h->addWidget(testBtn);
+
 	recBtn = new QPushButton(bar);
 	recBtn->setObjectName(QStringLiteral("recButton"));
 	recBtn->setCursor(Qt::PointingHandCursor);
@@ -170,6 +191,15 @@ QWidget *MainWindow::buildTopBar()
 	helpBtn->setText(QStringLiteral("☰"));
 	helpBtn->setPopupMode(QToolButton::InstantPopup);
 	auto *menu = new QMenu(helpBtn);
+	menu->addAction(T("mb.check.open"), this, [this]() {
+		CheckDialog d(this);
+		d.exec();
+	});
+	menu->addAction(T("mb.health.open"), this, [this]() {
+		auto *d = new HealthDialog(this);
+		d->show();
+	});
+	menu->addSeparator();
 	menu->addAction(T("mb.help.guide"), this, [this]() {
 		KeyGuideDialog d(Platform::YouTube, this);
 		d.exec();
@@ -444,6 +474,7 @@ void MainWindow::buildStatusBar()
 	fpsLabel = new QLabel(this);
 	droppedLabel = new QLabel(this);
 	encoderLabel = new QLabel(this);
+	statusBar()->addWidget(new HealthButton(this));
 	statusBar()->addPermanentWidget(encoderLabel);
 	statusBar()->addPermanentWidget(droppedLabel);
 	statusBar()->addPermanentWidget(fpsLabel);
@@ -743,6 +774,107 @@ void MainWindow::onRecord()
 		QMessageBox::warning(this, T("mb.error"), err);
 }
 
+void MainWindow::onTest()
+{
+	StreamManager &sm = StreamManager::get();
+	if (sm.isTesting()) {
+		finishTest();
+		return;
+	}
+	QString err;
+	if (!sm.startTest(&err))
+		QMessageBox::warning(this, T("mb.error"), err);
+}
+
+void MainWindow::finishTest()
+{
+	StreamManager &sm = StreamManager::get();
+	if (!sm.isTesting())
+		return;
+	// Read the numbers before stopping, while the encoders still count.
+	const SessionStats stats = HealthMonitor::get().session();
+	sm.stopTest();
+	showTestReport(stats);
+}
+
+void MainWindow::showTestReport(const SessionStats &s)
+{
+	StreamManager &sm = StreamManager::get();
+	int level = 0; // 0 good, 1 warning, 2 bad
+	auto mark = [&level](double value, double warn, double bad) {
+		if (value > bad) {
+			level = std::max(level, 2);
+			return QStringLiteral("❌");
+		}
+		if (value > warn) {
+			level = std::max(level, 1);
+			return QStringLiteral("⚠️");
+		}
+		return QStringLiteral("✅");
+	};
+
+	QString html = QStringLiteral("<p><b>%1</b></p><table>").arg(T("mb.test.report.duration").arg(formatTime(s.seconds)));
+	auto row = [&html](const QString &icon, const QString &what, const QString &value) {
+		html += QStringLiteral("<tr><td>%1</td><td style='padding:2px 14px 2px 6px'>%2</td><td>%3</td></tr>")
+				.arg(icon, what, value);
+	};
+	row(mark(s.renderLagPct, 1.0, 5.0), T("mb.health.render"), QStringLiteral("%1 %").arg(s.renderLagPct, 0, 'f', 1));
+	for (int i = 0; i < kLayoutCount; ++i) {
+		if (!s.encoded[i])
+			continue;
+		row(mark(s.encodeSkipPct[i], 1.0, 5.0),
+		    T("mb.health.encode").arg(i == 0 ? QStringLiteral("16:9") : QStringLiteral("9:16")),
+		    QStringLiteral("%1 %").arg(s.encodeSkipPct[i], 0, 'f', 1));
+	}
+	row(mark(s.cpuAvg, 80.0, 90.0), T("mb.health.cpu"),
+	    T("mb.test.report.cpu").arg(s.cpuAvg, 0, 'f', 0).arg(s.cpuMax, 0, 'f', 0));
+
+	const double need = sm.neededUploadMbps();
+	const double have = CheckDialog::savedUploadMbps();
+	if (have <= 0.0) {
+		row(QStringLiteral("❔"), T("mb.test.report.upload"), T("mb.test.report.upload.unknown").arg(need, 0, 'f', 1));
+	} else {
+		const bool ok = need <= have;
+		if (!ok)
+			level = std::max(level, 1);
+		row(ok ? QStringLiteral("✅") : QStringLiteral("⚠️"), T("mb.test.report.upload"),
+		    T("mb.test.report.upload.value").arg(need, 0, 'f', 1).arg(have, 0, 'f', 1));
+	}
+	html += QStringLiteral("</table>");
+
+	const char *verdict = level == 0 ? "mb.test.report.good" : level == 1 ? "mb.test.report.warn" : "mb.test.report.bad";
+	html += QStringLiteral("<p><b>%1</b></p>").arg(T(verdict).toHtmlEscaped());
+	if (s.seconds < 30)
+		html += QStringLiteral("<p>%1</p>").arg(T("mb.test.report.short").toHtmlEscaped());
+	html += QStringLiteral("<p style='color:#9aa0b4'>%1</p>").arg(T("mb.test.report.note").toHtmlEscaped());
+
+	QMessageBox box(this);
+	box.setWindowTitle(T("mb.test.report.title"));
+	box.setTextFormat(Qt::RichText);
+	box.setText(html);
+	box.setIcon(level == 0 ? QMessageBox::Information : QMessageBox::Warning);
+	QPushButton *check = nullptr;
+	if (level > 0 || have <= 0.0)
+		check = box.addButton(T("mb.check.open"), QMessageBox::ActionRole);
+	box.addButton(QMessageBox::Ok);
+	box.exec();
+	if (check && box.clickedButton() == check) {
+		CheckDialog d(this);
+		d.exec();
+	}
+}
+
+void MainWindow::offerFirstCheck()
+{
+	if (AppSettings::ini().value("check/done", false).toBool())
+		return;
+	AppSettings::ini().setValue("check/done", true);
+	if (QMessageBox::question(this, T("mb.check.title"), T("mb.check.first")) == QMessageBox::Yes) {
+		CheckDialog d(this);
+		d.exec();
+	}
+}
+
 void MainWindow::updateLiveUi()
 {
 	StreamManager &sm = StreamManager::get();
@@ -751,6 +883,15 @@ void MainWindow::updateLiveUi()
 	liveBtn->setProperty("live", live);
 	liveBtn->style()->unpolish(liveBtn);
 	liveBtn->style()->polish(liveBtn);
+
+	const bool testing = sm.isTesting();
+	liveBtn->setEnabled(!testing);
+	liveBtn->setToolTip(testing ? T("mb.test.busy") : QString());
+	testBtn->setText(testing ? QStringLiteral("■  ") + T("mb.test.stop") : QStringLiteral("🧪  ") + T("mb.test"));
+	testBtn->setEnabled(!live);
+	testBtn->setProperty("testing", testing);
+	testBtn->style()->unpolish(testBtn);
+	testBtn->style()->polish(testBtn);
 
 	const bool rec = sm.isRecording();
 	recBtn->setText(rec ? QStringLiteral("■  ") + T("mb.stoprecord") : QStringLiteral("⏺  ") + T("mb.record"));
@@ -768,6 +909,11 @@ void MainWindow::updateStatus()
 		times << T("mb.live.time").arg(formatTime(sm.liveSeconds()));
 	if (sm.isRecording())
 		times << T("mb.rec.time").arg(formatTime(sm.recordSeconds()));
+	if (sm.isTesting()) {
+		times << T("mb.test.time").arg(formatTime(sm.testSeconds()));
+		if (sm.testSeconds() >= 60)
+			QTimer::singleShot(0, this, &MainWindow::finishTest); // a one-minute test is enough
+	}
 	liveTime->setText(times.join(QStringLiteral("   ")));
 
 	if (cpuInfo)
@@ -830,6 +976,7 @@ void MainWindow::closeEvent(QCloseEvent *e)
 		e->ignore();
 		return;
 	}
+	sm.stopTest();
 	SceneModel::get().save();
 	e->accept();
 }

@@ -60,6 +60,13 @@ QToolTip { border: 1px solid #3a3e4a; padding: 4px; }
 }
 #recButton:hover, #topButton:hover { background: #2c2f39; }
 #recButton[recording="true"] { color: #ff3b5c; border-color: #ff3b5c; }
+#topButton[testing="true"] { color: #fbbf24; border-color: #fbbf24; }
+#healthButton { background: transparent; font-weight: 600; }
+#primaryButton { background: #6d4aff; color: white; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; }
+#primaryButton:hover { background: #7c5cff; }
+#primaryButton:disabled { background: #3a3550; color: #8a8fa0; }
+QProgressBar { background: #23252d; border: none; border-radius: 4px; max-height: 8px; }
+QProgressBar::chunk { background: #6d4aff; border-radius: 4px; }
 QToolButton#topButton::menu-indicator { image: none; }
 
 #sidePanel { background: #191a20; }

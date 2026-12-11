@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "Panels.hpp"
+#include "Health.hpp"
 #include "Dialogs.hpp"
 #include "Engine.hpp"
 #include "Lang.hpp"
@@ -325,6 +326,11 @@ void DestinationCard::refresh()
 	QString s = StreamManager::stateText(d->state);
 	if (d->state == DestState::Live && d->kbps > 0)
 		s += QStringLiteral(" · ") + T("mb.dest.bitrate").arg(d->kbps);
+	if (d->state == DestState::Live) {
+		const HealthLevel h = HealthMonitor::get().destinations().value(d->id).level;
+		if (h == HealthLevel::Warning || h == HealthLevel::Bad)
+			s += QStringLiteral(" · ⚠ ") + T("mb.health.unstable");
+	}
 	status->setText(s);
 	error->setText(d->state == DestState::Error ? d->error : QString());
 	error->setVisible(d->state == DestState::Error && !d->error.isEmpty());

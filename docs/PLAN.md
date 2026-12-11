@@ -30,7 +30,9 @@
 1. ✅ Skeleton, CI, installer, EN/FR. Engine starts, both previews render.
 2. ✅ (code) One scene → YouTube; multiple outputs with status/reconnect; key storage; key guide.
 3. Layout editing polish, sources, scenes/transitions (most already in place) – user testing.
-4. Speed/PC test + recommendations, stream health panel, test mode.
+4. ✅ (code) Speed/PC test + recommendations (Cloudflare upload test, Instagram keeps 30 FPS), stream health
+   panel (per platform + PC, plain-language advice), one-minute test run with a report. Qt TLS/image plugins
+   now shipped by CI.
 5. Webcam background blur/removal (obs-backgroundremoval plugin), audio ducking, timers, alerts.
 6. Unified chat window + overlay + pinned comments (YouTube API, TikTok connector, Instagram page).
 7. YouTube title/description, update notification, templates, final README, v1.0.0 release.

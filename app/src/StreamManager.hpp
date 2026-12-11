@@ -76,9 +76,17 @@ public:
 	qint64 recordSeconds() const;
 	QString lastRecordingFolder() const;
 
+	// Test mode: encodes everything exactly as for a live, but sends nothing
+	// anywhere. Shows whether the PC keeps up, without anyone seeing it.
+	bool isTesting() const { return testing; }
+	bool startTest(QString *error);
+	void stopTest();
+	qint64 testSeconds() const;
+
 	// Upload needed with the current settings, in Mb/s.
 	double neededUploadMbps() const;
 	bool encodersBusy() const;
+	bool layoutEncoding(Layout l) const; // the encoder of this layout is running
 	QString activeEncoderName() const;
 
 	// Frees the encoders (before a video reset or shutdown). No-op while busy.
@@ -94,6 +102,7 @@ signals:
 	void destinationStateChanged(const QString &id);
 	void liveChanged(bool live);
 	void recordingChanged(bool recording);
+	void testChanged(bool testing);
 	void statsUpdated();
 
 private:
@@ -105,6 +114,7 @@ private:
 	void refreshIdleStates();
 	void updateStats();
 	void checkAllStopped();
+	void stopStatsIfIdle();
 
 	std::vector<std::unique_ptr<Destination>> dests;
 	OBSEncoderAutoRelease videoEnc[kLayoutCount];
@@ -114,7 +124,11 @@ private:
 	std::vector<OBSOutputAutoRelease> recOutputs;
 	std::vector<std::unique_ptr<OBSSignal>> recSignals;
 
+	std::vector<OBSOutputAutoRelease> testOutputs;
+
 	bool live = false;
+	bool testing = false;
+	qint64 testStart = 0;
 	bool recording = false;
 	qint64 liveStart = 0;
 	qint64 recStart = 0;

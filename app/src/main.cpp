@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "AppSettings.hpp"
 #include "Engine.hpp"
+#include "Health.hpp"
 #include "Lang.hpp"
 #include "MainWindow.hpp"
 #include "SceneModel.hpp"
@@ -128,6 +129,7 @@ int main(int argc, char *argv[])
 
 	SceneModel::get().load();
 	StreamManager::get().load();
+	HealthMonitor::get().start();
 
 	int ret = 0;
 	bool restart = false;
@@ -138,6 +140,7 @@ int main(int argc, char *argv[])
 		restart = window.restartRequested();
 	}
 
+	HealthMonitor::get().stop();
 	StreamManager::get().releaseAll();
 	SceneModel::get().save();
 	SceneModel::get().clear();

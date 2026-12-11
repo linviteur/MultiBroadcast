@@ -8,6 +8,7 @@
 #include <util/platform.h>
 
 class AudioMixer;
+struct SessionStats;
 class DestinationsPanel;
 class PreviewWidget;
 class QLabel;
@@ -54,6 +55,10 @@ private:
 	void onGoLive();
 	void startLiveNow();
 	void onRecord();
+	void onTest();
+	void finishTest();
+	void showTestReport(const SessionStats &s);
+	void offerFirstCheck();
 	void updateLiveUi();
 	void updateStatus();
 	void openSettings();
@@ -68,6 +73,7 @@ private:
 	QLabel *sourcesTitle = nullptr;
 	QPushButton *liveBtn = nullptr;
 	QPushButton *recBtn = nullptr;
+	QPushButton *testBtn = nullptr;
 	QLabel *liveTime = nullptr;
 	QLabel *cpuLabel = nullptr;
 	QLabel *fpsLabel = nullptr;

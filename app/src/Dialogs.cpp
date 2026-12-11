@@ -358,6 +358,10 @@ void DestinationDialog::save()
 						       : name->text().trimmed();
 	dest->layout = Layout(layoutBox->currentData().toInt());
 	dest->server = server->text().trimmed();
+	// Adding a key for the first time turns the platform on.
+	const bool hadKey = !StreamManager::get().key(dest->id).isEmpty();
+	if (!hadKey && !key->text().trimmed().isEmpty() && !dest->server.isEmpty())
+		dest->enabled = true;
 	StreamManager::get().setKey(dest->id, key->text());
 	StreamManager::get().changed(dest->id);
 }

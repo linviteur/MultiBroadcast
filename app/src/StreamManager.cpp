@@ -58,7 +58,7 @@ obs_data_t *videoEncoderSettings(const QString &id, int kbps)
 	} else if (id.contains(QStringLiteral("amf"))) {
 		obs_data_set_string(s, "preset", "quality");
 	} else if (id.contains(QStringLiteral("nvenc"))) {
-		obs_data_set_string(s, "preset2", "p5");
+		obs_data_set_string(s, "preset", "p5");
 	}
 	return s;
 }

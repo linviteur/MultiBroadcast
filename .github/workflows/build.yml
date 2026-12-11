@@ -74,7 +74,7 @@ jobs:
           -DENABLE_SCRIPTING=OFF
           -DENABLE_WEBSOCKET=OFF
           -DENABLE_UPDATER=OFF
-          -DMB_VERSION=${{ steps.ver.outputs.app }}
+          "-DMB_VERSION=${{ steps.ver.outputs.app }}"
 
       - name: Build
         working-directory: obs
@@ -114,7 +114,7 @@ jobs:
             if (-not (Test-Path "$default\ISCC.exe")) { choco install innosetup -y --no-progress }
             $env:PATH = "$default;$env:PATH"
           }
-          iscc /DAppVersion=${{ steps.ver.outputs.app }} /DSourceDir=..\dist /DOutputDir=..\output installer\MultiBroadcast.iss
+          iscc "/DAppVersion=${{ steps.ver.outputs.app }}" "/DSourceDir=..\dist" "/DOutputDir=..\output" installer\MultiBroadcast.iss
           Get-ChildItem output
 
       - name: Attach the installer to this run

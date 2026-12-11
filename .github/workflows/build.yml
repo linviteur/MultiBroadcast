@@ -84,6 +84,10 @@ jobs:
         working-directory: obs
         run: |
           cmake --install build_x64 --config RelWithDebInfo --prefix ../dist --component Runtime
+          # OBS's own DLLs (obs.dll, w32-pthreads.dll, obs-frontend-api.dll) have no component name.
+          cmake --install build_x64 --config RelWithDebInfo --prefix ../dist --component Unspecified
+          # Developer files are not needed by users.
+          foreach ($d in 'include', 'lib', 'cmake') { if (Test-Path "../dist/$d") { Remove-Item "../dist/$d" -Recurse -Force } }
           # Debug symbols are not needed by users.
           Get-ChildItem ../dist -Recurse -Include *.pdb | Remove-Item -Force
           Get-ChildItem ../dist -Recurse -File | Measure-Object -Property Length -Sum | ForEach-Object { "Files: $($_.Count), size: $([math]::Round($_.Sum / 1MB)) MB" }
@@ -123,9 +127,10 @@ jobs:
       - name: Check the program is there
         run: |
           if (-not (Test-Path dist/bin/64bit/MultiBroadcast.exe)) { throw "MultiBroadcast.exe missing" }
-          foreach ($f in 'Qt6Network.dll', 'platforms/qwindows.dll', 'tls/qschannelbackend.dll', 'obs.dll') {
+          foreach ($f in 'Qt6Network.dll', 'platforms/qwindows.dll', 'tls/qschannelbackend.dll', 'obs.dll', 'w32-pthreads.dll', 'obs-frontend-api.dll', 'libobs-d3d11.dll') {
             if (-not (Test-Path "dist/bin/64bit/$f")) { throw "$f missing" }
           }
+          Get-ChildItem dist/bin/64bit -Filter *.dll | Select-Object Name | Format-Table -HideTableHeaders
           Get-ChildItem dist -Directory | Format-Table Name
           Get-ChildItem dist/core -Directory -ErrorAction SilentlyContinue | Format-Table Name
 

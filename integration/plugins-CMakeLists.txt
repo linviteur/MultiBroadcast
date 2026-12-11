@@ -1,0 +1,44 @@
+# MultiBroadcast: trimmed list of OBS core modules.
+# Copied over obs-studio/plugins/CMakeLists.txt by scripts/prepare-obs.ps1.
+cmake_minimum_required(VERSION 3.28...3.30)
+
+if(NOT TARGET libobs)
+  message(FATAL_ERROR "OBS Core modules require 'libobs' target.")
+endif()
+
+option(ENABLE_CORE_MODULES "Enable building OBS Core Modules" ON)
+set_property(GLOBAL PROPERTY ENABLE_PLUGINS ${ENABLE_CORE_MODULES})
+set_property(GLOBAL APPEND PROPERTY OBS_FEATURES_ENABLED "Core Modules")
+
+# Pictures, colors, slideshows
+add_core_module(image-source)
+# NVIDIA Broadcast effects (only active on NVIDIA RTX cards)
+add_core_module(nv-filters PLATFORMS WINDOWS)
+# Media files, AAC audio, AMD encoders, recording muxer
+add_core_module(obs-ffmpeg)
+# Noise reduction, crop, chroma key, scroll, color correction...
+add_core_module(obs-filters)
+# NVIDIA encoders
+add_core_module(obs-nvenc PLATFORMS WINDOWS LINUX)
+# RTMP / RTMPS streaming, MP4 recording
+add_core_module(obs-outputs)
+# Intel Quick Sync encoders
+add_core_module(obs-qsv11 PLATFORMS WINDOWS LINUX ARCHITECTURES x64 x86_64)
+# Text (GDI+)
+add_core_module(obs-text PLATFORMS WINDOWS)
+# Scene transitions
+add_core_module(obs-transitions)
+# Software H.264 encoder
+add_core_module(obs-x264)
+# Stream services (custom RTMP)
+add_core_module(rtmp-services)
+# Text (FreeType)
+add_core_module(text-freetype2)
+# Screen / window capture
+add_core_module(win-capture PLATFORMS WINDOWS)
+# Webcams
+add_core_module(win-dshow PLATFORMS WINDOWS)
+# Microphone / desktop audio
+add_core_module(win-wasapi PLATFORMS WINDOWS)
+
+set_obs_core_modules()

@@ -1,0 +1,36 @@
+# MultiBroadcast – plan and decisions
+
+## Agreed requirements (December 2026)
+- Windows-only desktop app to stream to TikTok, YouTube, Instagram and custom RTMP at the same time.
+- Two layouts at once sharing the same sources: 16:9 (YouTube) and 9:16 (TikTok, Instagram).
+- Per-platform on/off, status, reconnect. GPU encoding with fallback. Upload/PC check with recommendations.
+- Built-in stream-key guide; keys stored encrypted (DPAPI).
+- Sources: screen, window, pictures/background, webcam (+ background blur/removal), mic (+ noise reduction),
+  desktop audio, text/titles/banners/timers, alerts. Scenes with one-click switching and transitions.
+  Mouse editing (move/resize/crop/layer) in the previews.
+- Unified chat (YouTube official API, TikTok unofficial connector – user accepted the risks, Instagram via its
+  own web page) with optional overlay. Local recording. UI in English and French.
+- Inno Setup installer, GitHub Actions builds on each `v*` tag and publishes to Releases. Public repo, GPL.
+- Extra features accepted (all 11): YouTube title/description from the app, stream health panel, hotkeys,
+  scene/layout templates (EN + FR), pinned-comment overlay, setup export/import, test mode, 3-2-1 countdown +
+  end-live confirmation, update notification, separate recordings per layout, audio ducking.
+
+## User context
+- PC: AMD RX 580 8 GB, Ryzen 5, 16 GB RAM, Windows 11. Upload ≈ 20 Mb/s.
+- YouTube ~1,900 subscribers, has live access. Instagram professional account. TikTok key availability unknown
+  (no PC access to check yet).
+
+## Technical choices
+- Engine: OBS Studio's libobs + core plugins (GPL-2.0-or-later), pinned in `obs-version.txt`.
+- Our app replaces OBS's `frontend/` folder at build time and reuses OBS's CMake/deps/install layout.
+- Second canvas (`obs_canvas_create_private`) for 9:16. Audio is global (output channels), mixed once.
+- One video encoder per layout shared by every platform using that layout, one shared AAC encoder.
+
+## Milestones
+1. ✅ Skeleton, CI, installer, EN/FR. Engine starts, both previews render.
+2. ✅ (code) One scene → YouTube; multiple outputs with status/reconnect; key storage; key guide.
+3. Layout editing polish, sources, scenes/transitions (most already in place) – user testing.
+4. Speed/PC test + recommendations, stream health panel, test mode.
+5. Webcam background blur/removal (obs-backgroundremoval plugin), audio ducking, timers, alerts.
+6. Unified chat window + overlay + pinned comments (YouTube API, TikTok connector, Instagram page).
+7. YouTube title/description, update notification, templates, final README, v1.0.0 release.

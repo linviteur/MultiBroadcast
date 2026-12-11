@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#pragma once
+
+#include "SceneModel.hpp"
+
+#include <QString>
+
+// Kinds of sources offered in the "Add a source" menu.
+enum class SourceKind { Screen, Window, Camera, Image, Background, Text, Banner, Color, Media };
+
+// Creates OBS sources with sensible defaults. Every function returns a new
+// reference (or nullptr) that the caller must release.
+namespace SourceFactory {
+obs_source_t *create(SourceKind kind, const QString &name);
+Placement placementFor(SourceKind kind);
+QString defaultName(SourceKind kind);
+// True when the user must choose something (window, file...) right away.
+bool needsSetup(SourceKind kind);
+
+obs_source_t *createScreen(const QString &name);
+obs_source_t *createColor(const QString &name, uint32_t abgr);
+obs_source_t *createText(const QString &name, const QString &text, int size);
+obs_source_t *createBanner(const QString &name, const QString &text);
+} // namespace SourceFactory

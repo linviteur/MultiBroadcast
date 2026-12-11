@@ -1,0 +1,9 @@
+# Build outputs
+/obs/
+/dist/
+/output/
+/build*/
+*.user
+.vs/
+.vscode/
+*.log

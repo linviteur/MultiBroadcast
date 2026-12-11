@@ -1,0 +1,26 @@
+IDI_ICON1 ICON DISCARDABLE "${CMAKE_CURRENT_SOURCE_DIR}/resources/MultiBroadcast.ico"
+
+1 VERSIONINFO
+FILEVERSION ${MB_VERSION_MAJOR},${MB_VERSION_MINOR},${MB_VERSION_PATCH},0
+PRODUCTVERSION ${MB_VERSION_MAJOR},${MB_VERSION_MINOR},${MB_VERSION_PATCH},0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "MultiBroadcast"
+      VALUE "FileDescription", "MultiBroadcast"
+      VALUE "FileVersion", "${MB_VERSION}"
+      VALUE "InternalName", "MultiBroadcast"
+      VALUE "OriginalFilename", "MultiBroadcast.exe"
+      VALUE "ProductName", "MultiBroadcast"
+      VALUE "ProductVersion", "${MB_VERSION}"
+      VALUE "Comments", "Go live on several platforms at once. Built on the OBS Studio engine."
+      VALUE "LegalCopyright", "GPL-2.0-or-later"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END

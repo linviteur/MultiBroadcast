@@ -1,0 +1,137 @@
+# Builds the MultiBroadcast Windows installer.
+# - Every push / pull request: builds and attaches the installer to the run ("Artifacts").
+# - Every tag like v1.2.3: also publishes it in GitHub Releases.
+name: Build Windows installer
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out MultiBroadcast
+        uses: actions/checkout@v4
+
+      - name: Work out versions
+        id: ver
+        run: |
+          $obs = (Get-Content obs-version.txt -Raw).Trim()
+          $base = (Get-Content VERSION -Raw).Trim()
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $app = $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+            $app = "$base-dev.$env:GITHUB_RUN_NUMBER"
+          }
+          "obs=$obs" >> $env:GITHUB_OUTPUT
+          "app=$app" >> $env:GITHUB_OUTPUT
+          Write-Host "OBS engine $obs, MultiBroadcast $app"
+
+      - name: Install MSVC 14.44 ATL (needed by the OBS build)
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
+          $argList = "modify --installPath `"$vsPath`" --add Microsoft.VisualStudio.Component.VC.14.44.17.14.ATL --quiet --norestart --nocache"
+          $proc = Start-Process -FilePath $installer -ArgumentList $argList -Wait -PassThru
+          if ($proc.ExitCode -notin 0, 3010) { throw "bad exit code: $($proc.ExitCode)" }
+
+      - name: Download OBS Studio source (engine)
+        run: |
+          git clone --depth 1 --branch ${{ steps.ver.outputs.obs }} https://github.com/obsproject/obs-studio.git obs
+          git -C obs submodule update --init --recursive --depth 1 deps/libdshowcapture/src
+
+      - name: Cache OBS dependencies
+        uses: actions/cache@v4
+        with:
+          path: obs/.deps
+          key: obs-deps-windows-x64-${{ steps.ver.outputs.obs }}
+
+      - name: Put MultiBroadcast into the OBS source tree
+        run: ./scripts/prepare-obs.ps1 -ObsDir obs -AppDir app -IntegrationDir integration
+
+      - name: Configure
+        working-directory: obs
+        run: >
+          cmake --preset windows-x64
+          -DENABLE_BROWSER=OFF
+          -DENABLE_SCRIPTING=OFF
+          -DENABLE_WEBSOCKET=OFF
+          -DENABLE_UPDATER=OFF
+          -DMB_VERSION=${{ steps.ver.outputs.app }}
+
+      - name: Build
+        working-directory: obs
+        run: cmake --build build_x64 --config RelWithDebInfo --parallel -- /consoleLoggerParameters:Summary /noLogo /verbosity:minimal
+
+      - name: Install into a folder
+        working-directory: obs
+        run: |
+          cmake --install build_x64 --config RelWithDebInfo --prefix ../dist --component Runtime
+          # Debug symbols are not needed by users.
+          Get-ChildItem ../dist -Recurse -Include *.pdb | Remove-Item -Force
+          Get-ChildItem ../dist -Recurse -File | Measure-Object -Property Length -Sum | ForEach-Object { "Files: $($_.Count), size: $([math]::Round($_.Sum / 1MB)) MB" }
+
+      - name: Add the Microsoft C++ runtime next to the program
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $crt = Get-ChildItem "$vsPath\VC\Redist\MSVC" -Directory |
+            Sort-Object Name -Descending |
+            ForEach-Object { Get-ChildItem "$($_.FullName)\x64" -Directory -Filter 'Microsoft.VC*.CRT' -ErrorAction SilentlyContinue } |
+            Select-Object -First 1
+          if (-not $crt) { throw "C++ runtime folder not found" }
+          Write-Host "Using $($crt.FullName)"
+          Copy-Item "$($crt.FullName)\*.dll" dist/bin/64bit/ -Force
+          Get-ChildItem dist/bin/64bit | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Check the program is there
+        run: |
+          if (-not (Test-Path dist/bin/64bit/MultiBroadcast.exe)) { throw "MultiBroadcast.exe missing" }
+          Get-ChildItem dist -Directory | Format-Table Name
+          Get-ChildItem dist/core -Directory -ErrorAction SilentlyContinue | Format-Table Name
+
+      - name: Build the installer
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            $default = "${env:ProgramFiles(x86)}\Inno Setup 6"
+            if (-not (Test-Path "$default\ISCC.exe")) { choco install innosetup -y --no-progress }
+            $env:PATH = "$default;$env:PATH"
+          }
+          iscc /DAppVersion=${{ steps.ver.outputs.app }} /DSourceDir=..\dist /DOutputDir=..\output installer\MultiBroadcast.iss
+          Get-ChildItem output
+
+      - name: Attach the installer to this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiBroadcast-Setup-${{ steps.ver.outputs.app }}
+          path: output/*.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: output/*.exe
+          generate_release_notes: true
+          body: |
+            ### Install / Installation
+            1. Download **MultiBroadcast-Setup-${{ steps.ver.outputs.app }}.exe** below.
+            2. Run it. If Windows shows "Windows protected your PC", click **More info → Run anyway** (the app is not code-signed).
+            3. Téléchargez le fichier **.exe** ci-dessous et lancez-le. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur **Informations complémentaires → Exécuter quand même**.

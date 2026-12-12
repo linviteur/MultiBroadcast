@@ -9,6 +9,8 @@
 
 #include <util/platform.h>
 
+#include <cstring>
+
 namespace {
 
 obs_data_t *saveItem(obs_sceneitem_t *item)
@@ -562,6 +564,11 @@ void SceneModel::createDefaultScenes()
 			addToCurrent(bg, Placement::Cover);
 			OBSSourceAutoRelease title = SourceFactory::createText(T(def.textKey), T(def.textKey), 110);
 			addToCurrent(title, Placement::Center);
+			if (strcmp(def.nameKey, "mb.scene.default.starting") == 0) {
+				// A 5-minute countdown that starts when this scene is shown.
+				OBSSourceAutoRelease timer = SourceFactory::createTimer(T("mb.source.timer"));
+				addToCurrent(timer, Placement::Title);
+			}
 		} else {
 			OBSSourceAutoRelease screen = SourceFactory::createScreen(T("mb.source.screen"));
 			addToCurrent(screen, Placement::Fit);

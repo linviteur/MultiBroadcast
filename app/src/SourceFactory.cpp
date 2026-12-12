@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "SourceFactory.hpp"
+#include "Engine.hpp"
+#include "Timers.hpp"
 #include "Lang.hpp"
 
 namespace {
@@ -47,6 +49,8 @@ QString defaultName(SourceKind kind)
 		return T("mb.source.color");
 	case SourceKind::Media:
 		return T("mb.source.media");
+	case SourceKind::Timer:
+		return T("mb.source.timer");
 	}
 	return QStringLiteral("Source");
 }
@@ -65,6 +69,7 @@ Placement placementFor(SourceKind kind)
 	case SourceKind::Camera:
 		return Placement::Camera;
 	case SourceKind::Text:
+	case SourceKind::Timer:
 		return Placement::Title;
 	case SourceKind::Banner:
 		return Placement::Banner;
@@ -152,6 +157,60 @@ obs_source_t *createBanner(const QString &name, const QString &text)
 	return src;
 }
 
+obs_source_t *createTimer(const QString &name)
+{
+	obs_source_t *src = createText(name, QStringLiteral("05:00"), 120);
+	if (src)
+		TimerService::makeTimer(src);
+	return src;
+}
+
+namespace {
+const char *kBgFilterName = "MB Background";
+const char *kBgFilterId = "background_removal";
+} // namespace
+
+bool backgroundEffectsAvailable()
+{
+	return Engine::hasSourceType(kBgFilterId);
+}
+
+BackgroundEffect backgroundEffect(obs_source_t *camera)
+{
+	OBSSourceAutoRelease f = obs_source_get_filter_by_name(camera, kBgFilterName);
+	if (!f || !obs_source_enabled(f))
+		return BackgroundEffect::None;
+	OBSDataAutoRelease s = obs_source_get_settings(f);
+	return obs_data_get_int(s, "blur_background") > 0 ? BackgroundEffect::Blur : BackgroundEffect::Remove;
+}
+
+void setBackgroundEffect(obs_source_t *camera, BackgroundEffect effect)
+{
+	OBSSourceAutoRelease f = obs_source_get_filter_by_name(camera, kBgFilterName);
+	if (effect == BackgroundEffect::None) {
+		if (f)
+			obs_source_set_enabled(f, false);
+		return;
+	}
+	OBSDataAutoRelease s = obs_data_create();
+	// Blur keeps the room, softly blurred; 0 makes the background transparent so
+	// what is behind the camera in the scene shows through.
+	obs_data_set_int(s, "blur_background", effect == BackgroundEffect::Blur ? 10 : 0);
+	obs_data_set_bool(s, "enable_threshold", true);
+	obs_data_set_double(s, "threshold", 0.5);
+	obs_data_set_double(s, "smooth_contour", 0.5);
+	obs_data_set_double(s, "feather", 0.05);
+	if (!f) {
+		f = obs_source_create_private(kBgFilterId, kBgFilterName, s);
+		if (!f)
+			return;
+		obs_source_filter_add(camera, f);
+	} else {
+		obs_source_update(f, s);
+	}
+	obs_source_set_enabled(f, true);
+}
+
 obs_source_t *create(SourceKind kind, const QString &name)
 {
 	OBSDataAutoRelease s = obs_data_create();
@@ -183,6 +242,8 @@ obs_source_t *create(SourceKind kind, const QString &name)
 	case SourceKind::Media:
 		obs_data_set_bool(s, "looping", true);
 		return SceneModel::get().createSource("ffmpeg_source", name, s);
+	case SourceKind::Timer:
+		return createTimer(name);
 	}
 	return nullptr;
 }

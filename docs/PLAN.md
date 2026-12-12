@@ -33,6 +33,8 @@
 4. ✅ (code) Speed/PC test + recommendations (Cloudflare upload test, Instagram keeps 30 FPS), stream health
    panel (per platform + PC, plain-language advice), one-minute test run with a report. Qt TLS/image plugins
    now shipped by CI.
-5. Webcam background blur/removal (obs-backgroundremoval plugin), audio ducking, timers, alerts.
+5. ✅ (code) Webcam background blur/removal (obs-backgroundremoval 1.5.0 bundled by CI, loaded only from our
+   folder), desktop-audio ducking (gain filter driven by the mic level), timers (countdown, until a time,
+   live duration, clock). Alerts move to milestone 6 (they need the chat events).
 6. Unified chat window + overlay + pinned comments (YouTube API, TikTok connector, Instagram page).
 7. YouTube title/description, update notification, templates, final README, v1.0.0 release.

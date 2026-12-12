@@ -13,6 +13,33 @@ struct Entry {
 
 // clang-format off
 const Entry kStrings[] = {
+	// Milestone 5: ducking, timers, webcam background
+	{"mb.audio.duck", "Lower when I talk", "Baisser quand je parle"},
+	{"mb.audio.duck.tip", "Music and game sound get quieter automatically while your microphone hears you, then come back.", "La musique et le son du jeu baissent automatiquement quand votre micro vous entend, puis remontent."},
+	{"mb.set.duckdb", "Lower desktop sound by", "Baisser le son du PC de"},
+	{"mb.source.timer", "Timer", "Minuteur"},
+	{"mb.timer.title", "Timer settings", "Réglages du minuteur"},
+	{"mb.timer.mode", "Shows", "Affiche"},
+	{"mb.timer.mode.countdown", "A countdown (e.g. 5 minutes)", "Un compte à rebours (ex. 5 minutes)"},
+	{"mb.timer.mode.until", "Time left until an hour (e.g. 20:00)", "Le temps restant jusqu'à une heure (ex. 20:00)"},
+	{"mb.timer.mode.live", "How long you have been live", "Depuis combien de temps vous êtes en direct"},
+	{"mb.timer.mode.clock", "The current time", "L'heure actuelle"},
+	{"mb.timer.minutes", "Length", "Durée"},
+	{"mb.timer.until", "Ends at", "Se termine à"},
+	{"mb.timer.end", "Text at the end", "Texte à la fin"},
+	{"mb.timer.end.default", "Starting now!", "On commence !"},
+	{"mb.timer.style", "Font and colors…", "Police et couleurs…"},
+	{"mb.timer.help.countdown", "Starts each time its scene is shown, e.g. in your \"Starting soon\" scene.", "Démarre à chaque fois que sa scène est affichée, par ex. dans votre scène « Ça commence bientôt »."},
+	{"mb.timer.help.until", "Counts down to the time you choose, then shows the end text.", "Décompte jusqu'à l'heure choisie, puis affiche le texte de fin."},
+	{"mb.timer.help.live", "Starts at 00:00 when you go live.", "Démarre à 00:00 quand vous passez en direct."},
+	{"mb.timer.help.clock", "Shows your PC's time (hours:minutes).", "Affiche l'heure de votre PC (heures:minutes)."},
+	{"mb.bg.menu", "Background", "Arrière-plan"},
+	{"mb.bg.none", "Normal", "Normal"},
+	{"mb.bg.blur", "Blur my background", "Flouter mon arrière-plan"},
+	{"mb.bg.remove", "Remove my background", "Supprimer mon arrière-plan"},
+	{"mb.bg.note", "Uses some processor power", "Utilise un peu de processeur"},
+	{"mb.bg.unavailable", "Not available (the add-on did not load: see the logs)", "Indisponible (le module n'a pas démarré : voir les journaux)"},
+
 	// Check my PC and connection
 	{"mb.unit.kbps", "%1 kb/s", "%1 kb/s"},
 	{"mb.unit.gb", "%1 GB", "%1 Go"},

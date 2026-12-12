@@ -42,6 +42,8 @@ target_sources(
     src/CheckDialog.hpp
     src/Dialogs.cpp
     src/Dialogs.hpp
+    src/Ducking.cpp
+    src/Ducking.hpp
     src/Engine.cpp
     src/Engine.hpp
     src/Health.cpp
@@ -66,6 +68,8 @@ target_sources(
     src/SystemCheck.hpp
     src/Theme.cpp
     src/Theme.hpp
+    src/Timers.cpp
+    src/Timers.hpp
     src/main.cpp
 )
 

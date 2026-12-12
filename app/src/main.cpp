@@ -2,6 +2,8 @@
 #include "AppSettings.hpp"
 #include "Engine.hpp"
 #include "Health.hpp"
+#include "Ducking.hpp"
+#include "Timers.hpp"
 #include "Lang.hpp"
 #include "MainWindow.hpp"
 #include "SceneModel.hpp"
@@ -130,6 +132,8 @@ int main(int argc, char *argv[])
 	SceneModel::get().load();
 	StreamManager::get().load();
 	HealthMonitor::get().start();
+	Ducker::get().start();
+	TimerService::get().start();
 
 	int ret = 0;
 	bool restart = false;
@@ -141,6 +145,8 @@ int main(int argc, char *argv[])
 	}
 
 	HealthMonitor::get().stop();
+	Ducker::get().stop();
+	TimerService::get().stop();
 	StreamManager::get().releaseAll();
 	SceneModel::get().save();
 	SceneModel::get().clear();

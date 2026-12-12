@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "Panels.hpp"
+#include "Ducking.hpp"
 #include "Health.hpp"
 #include "Dialogs.hpp"
 #include "Engine.hpp"
@@ -105,6 +106,12 @@ AudioRow::AudioRow(obs_source_t *src, const QString &title, bool isMic, QWidget 
 		noise->setChecked(Engine::get().noiseSuppression());
 		connect(noise, &QCheckBox::toggled, this, [](bool on) { Engine::get().setNoiseSuppression(on); });
 		top->addWidget(noise);
+	} else {
+		auto *duck = new QCheckBox(T("mb.audio.duck"), this);
+		duck->setToolTip(T("mb.audio.duck.tip"));
+		duck->setChecked(Ducker::get().enabled());
+		connect(duck, &QCheckBox::toggled, this, [](bool on) { Ducker::get().setEnabled(on); });
+		top->addWidget(duck);
 	}
 
 	auto *device = new QPushButton(QStringLiteral("⚙"), this);

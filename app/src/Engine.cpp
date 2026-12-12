@@ -4,8 +4,11 @@
 #include "Lang.hpp"
 
 #include <QDir>
+#include <QFileInfo>
 
 #include <util/platform.h>
+
+#include <cstring>
 
 #ifndef DL_D3D11
 #define DL_D3D11 "libobs-d3d11.dll"
@@ -110,6 +113,7 @@ bool Engine::startup(QString *error)
 
 	if (!obs_load_core_modules())
 		blog(LOG_WARNING, "[MultiBroadcast] Some core modules failed to load");
+	loadExtraPlugins();
 	obs_post_load_modules();
 	obs_log_loaded_modules();
 
@@ -270,6 +274,50 @@ void Engine::setNoiseSuppression(bool on)
 	}
 	if (f)
 		obs_source_set_enabled(f, on);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Extra plugins shipped with MultiBroadcast                                 */
+
+void Engine::loadExtraPlugins()
+{
+	// Only the plugins we ship, from our own folder: never plugins of an OBS
+	// Studio installed on the same PC.
+	static const char *const kPlugins[] = {"obs-backgroundremoval"};
+	for (const char *name : kPlugins) {
+#ifdef _WIN32
+		const QString bin = QStringLiteral("../../obs-plugins/64bit/%1.dll").arg(QString::fromLatin1(name));
+#else
+		const QString bin = QStringLiteral("../../obs-plugins/64bit/%1.so").arg(QString::fromLatin1(name));
+#endif
+		const QString data = QStringLiteral("../../data/obs-plugins/%1").arg(QString::fromLatin1(name));
+		if (!QFileInfo::exists(bin)) {
+			blog(LOG_INFO, "[MultiBroadcast] Plugin %s not installed", name);
+			continue;
+		}
+		obs_module_t *module = nullptr;
+		const int ret = obs_open_module(&module, bin.toUtf8().constData(), data.toUtf8().constData());
+		if (ret != MODULE_SUCCESS || !module) {
+			blog(LOG_WARNING, "[MultiBroadcast] Could not open plugin %s (code %d)", name, ret);
+			continue;
+		}
+		if (!obs_init_module(module))
+			blog(LOG_WARNING, "[MultiBroadcast] Plugin %s failed to start", name);
+		else
+			blog(LOG_INFO, "[MultiBroadcast] Plugin %s loaded", name);
+	}
+}
+
+bool Engine::hasSourceType(const char *id)
+{
+	const char *type = nullptr;
+	for (size_t i = 0; obs_enum_filter_types(i, &type); ++i)
+		if (strcmp(type, id) == 0)
+			return true;
+	for (size_t i = 0; obs_enum_input_types(i, &type); ++i)
+		if (strcmp(type, id) == 0)
+			return true;
+	return false;
 }
 
 /* ------------------------------------------------------------------------- */

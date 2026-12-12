@@ -50,6 +50,9 @@ public:
 	QString pickVideoEncoder() const; // honors AppSettings::encoder()
 	static bool isHardwareEncoder(const QString &id);
 
+	// True if a filter or input of this type is available (plugins may be missing).
+	static bool hasSourceType(const char *id);
+
 signals:
 	void videoReset();
 
@@ -57,6 +60,7 @@ private:
 	Engine() = default;
 	void createAudioSources(obs_data_t *data);
 	void createTransitions();
+	void loadExtraPlugins();
 
 	bool started = false;
 	OBSCanvasAutoRelease mainCanvas;

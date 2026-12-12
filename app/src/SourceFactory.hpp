@@ -6,7 +6,10 @@
 #include <QString>
 
 // Kinds of sources offered in the "Add a source" menu.
-enum class SourceKind { Screen, Window, Camera, Image, Background, Text, Banner, Color, Media };
+enum class SourceKind { Screen, Window, Camera, Image, Background, Text, Banner, Color, Media, Timer };
+
+// Webcam background effects (needs the background-removal plugin).
+enum class BackgroundEffect { None, Blur, Remove };
 
 // Creates OBS sources with sensible defaults. Every function returns a new
 // reference (or nullptr) that the caller must release.
@@ -21,4 +24,9 @@ obs_source_t *createScreen(const QString &name);
 obs_source_t *createColor(const QString &name, uint32_t abgr);
 obs_source_t *createText(const QString &name, const QString &text, int size);
 obs_source_t *createBanner(const QString &name, const QString &text);
+obs_source_t *createTimer(const QString &name);
+
+bool backgroundEffectsAvailable();
+BackgroundEffect backgroundEffect(obs_source_t *camera);
+void setBackgroundEffect(obs_source_t *camera, BackgroundEffect effect);
 } // namespace SourceFactory

@@ -124,6 +124,29 @@ jobs:
             }
           }
 
+      - name: Add the background removal plugin (webcam blur and removal)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # obs-backgroundremoval by Roy Shilkrot, GPL-2.0: https://github.com/royshil/obs-backgroundremoval
+          $tag = '1.5.0'
+          New-Item -ItemType Directory -Force bgr | Out-Null
+          gh release view $tag -R royshil/obs-backgroundremoval --json assets --jq '.assets[].name'
+          gh release download $tag -R royshil/obs-backgroundremoval -p '*windows*.zip' -D bgr
+          $zip = Get-ChildItem bgr -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { throw "Plugin zip not found in release $tag" }
+          Expand-Archive $zip.FullName -DestinationPath bgr/x -Force
+          $dll = Get-ChildItem bgr/x -Recurse -Filter obs-backgroundremoval.dll | Select-Object -First 1
+          if (-not $dll) { throw "obs-backgroundremoval.dll not found in $($zip.Name)" }
+          New-Item -ItemType Directory -Force dist/obs-plugins/64bit | Out-Null
+          Copy-Item "$($dll.DirectoryName)\*" dist/obs-plugins/64bit/ -Recurse -Force
+          $models = Get-ChildItem bgr/x -Recurse -Directory -Filter models | Select-Object -First 1
+          if (-not $models) { throw "Plugin models folder not found" }
+          New-Item -ItemType Directory -Force dist/data/obs-plugins/obs-backgroundremoval | Out-Null
+          Copy-Item "$($models.Parent.FullName)\*" dist/data/obs-plugins/obs-backgroundremoval/ -Recurse -Force
+          Get-ChildItem dist/obs-plugins, dist/data/obs-plugins -Recurse -Include *.pdb | Remove-Item -Force
+          Get-ChildItem dist/obs-plugins -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize
+
       - name: Check the program is there
         run: |
           if (-not (Test-Path dist/bin/64bit/MultiBroadcast.exe)) { throw "MultiBroadcast.exe missing" }

@@ -2,6 +2,7 @@
 #include "SettingsDialog.hpp"
 #include "AppSettings.hpp"
 #include "CheckDialog.hpp"
+#include "Ducking.hpp"
 #include "Engine.hpp"
 #include "Lang.hpp"
 #include "SceneModel.hpp"
@@ -49,6 +50,11 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 	transitionMs->setSingleStep(50);
 	transitionMs->setSuffix(QStringLiteral(" ms"));
 	gf->addRow(QString(), transitionMs);
+	duckDb = new QSpinBox(general);
+	duckDb->setRange(3, 40);
+	duckDb->setSuffix(QStringLiteral(" dB"));
+	duckDb->setToolTip(T("mb.audio.duck.tip"));
+	gf->addRow(T("mb.set.duckdb"), duckDb);
 	tabs->addTab(general, T("mb.set.general"));
 
 	// Video
@@ -159,6 +165,7 @@ void SettingsDialog::load()
 	countdown->setChecked(AppSettings::countdown());
 	selectData(transition, Engine::get().transitionType());
 	transitionMs->setValue(Engine::get().transitionDuration());
+	duckDb->setValue(Ducker::get().amountDb());
 	selectData(hRes, s.value("video/hres", "1920x1080").toString());
 	selectData(vRes, s.value("video/vres", "1080x1920").toString());
 	selectData(fps, AppSettings::fps());
@@ -190,6 +197,7 @@ void SettingsDialog::save()
 	langChanged = newLang != Lang::language();
 	AppSettings::setLanguage(newLang);
 	s.setValue("general/countdown", countdown->isChecked());
+	Ducker::get().setAmountDb(duckDb->value());
 
 	Engine &e = Engine::get();
 	const QString tr = transition->currentData().toString();

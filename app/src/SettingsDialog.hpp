@@ -38,5 +38,6 @@ private:
 	QComboBox *recFormat, *recLayouts;
 	QComboBox *transition;
 	QSpinBox *transitionMs;
+	QSpinBox *duckDb;
 	bool langChanged = false;
 };

@@ -11,6 +11,7 @@
 #include "SettingsDialog.hpp"
 #include "SourceFactory.hpp"
 #include "StreamManager.hpp"
+#include "Timers.hpp"
 
 #include <QApplication>
 #include <QCloseEvent>
@@ -34,6 +35,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cstring>
 
 #ifndef MB_VERSION
 #define MB_VERSION "dev"
@@ -345,6 +347,7 @@ QWidget *MainWindow::buildLeftColumn()
 		{SourceKind::Screen, "🖥  "},     {SourceKind::Window, "🗔  "}, {SourceKind::Camera, "📷  "},
 		{SourceKind::Image, "🖼  "},      {SourceKind::Background, "🌄  "}, {SourceKind::Text, "🔤  "},
 		{SourceKind::Banner, "📢  "},     {SourceKind::Color, "🎨  "},  {SourceKind::Media, "🎞  "},
+		{SourceKind::Timer, "⏱  "},
 	};
 	for (const auto &k : kinds) {
 		const int kind = int(k.first);
@@ -598,7 +601,13 @@ void MainWindow::addSource(int kindInt)
 		QMessageBox::warning(this, T("mb.error"), T("mb.err.generic"));
 		return;
 	}
-	if (SourceFactory::needsSetup(kind)) {
+	if (kind == SourceKind::Timer) {
+		TimerDialog d(src, this);
+		if (d.exec() != QDialog::Accepted) {
+			obs_source_remove(src);
+			return;
+		}
+	} else if (SourceFactory::needsSetup(kind)) {
 		PropertiesDialog d(src, this);
 		if (d.exec() != QDialog::Accepted) {
 			obs_source_remove(src);
@@ -656,8 +665,41 @@ void MainWindow::showSourceMenu(obs_source_t *source, const QPoint &pos)
 	QMenu menu(this);
 	if (source) {
 		OBSSource keep = source;
+		if (TimerService::isTimer(keep)) {
+			menu.addAction(T("mb.timer.title") + QStringLiteral("…"), this, [this, keep]() {
+				TimerDialog d(keep, this);
+				d.exec();
+				markDirty();
+			});
+		}
 		menu.addAction(T("mb.properties"), this, [this, keep]() { openProperties(keep); });
 		menu.addAction(T("mb.transform"), this, [this, keep]() { openTransform(keep); });
+		const char *sid = obs_source_get_unversioned_id(keep);
+		if (sid && (strcmp(sid, "dshow_input") == 0 || strcmp(sid, "v4l2_input") == 0)) {
+			QMenu *bg = menu.addMenu(T("mb.bg.menu"));
+			if (!SourceFactory::backgroundEffectsAvailable()) {
+				bg->addAction(T("mb.bg.unavailable"))->setEnabled(false);
+			} else {
+				const BackgroundEffect now = SourceFactory::backgroundEffect(keep);
+				const std::pair<BackgroundEffect, const char *> effects[] = {
+					{BackgroundEffect::None, "mb.bg.none"},
+					{BackgroundEffect::Blur, "mb.bg.blur"},
+					{BackgroundEffect::Remove, "mb.bg.remove"},
+				};
+				for (const auto &e : effects) {
+					QAction *a = bg->addAction(T(e.second));
+					a->setCheckable(true);
+					a->setChecked(now == e.first);
+					const BackgroundEffect eff = e.first;
+					connect(a, &QAction::triggered, this, [this, keep, eff]() {
+						SourceFactory::setBackgroundEffect(keep, eff);
+						markDirty();
+					});
+				}
+				bg->addSeparator();
+				bg->addAction(T("mb.bg.note"))->setEnabled(false);
+			}
+		}
 		menu.addSeparator();
 		const Layout l = activeLayout;
 		auto place = [this, keep, l](Placement p) {

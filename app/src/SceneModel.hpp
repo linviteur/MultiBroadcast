@@ -17,6 +17,8 @@ enum class Placement {
 	Title,     // centered near the top
 	Banner,    // across the bottom
 	Center,    // natural size, centered
+	ChatBox,   // lower left (chat overlay)
+	Pinned,    // upper left in 16:9, middle in 9:16 (pinned comment)
 };
 
 // A scene is a pair of OBS scenes (16:9 + 9:16) with the same name. Both use

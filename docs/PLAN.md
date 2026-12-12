@@ -36,5 +36,8 @@
 5. ✅ (code) Webcam background blur/removal (obs-backgroundremoval 1.5.0 bundled by CI, loaded only from our
    folder), desktop-audio ducking (gain filter driven by the mic level), timers (countdown, until a time,
    live duration, clock). Alerts move to milestone 6 (they need the chat events).
-6. Unified chat window + overlay + pinned comments (YouTube API, TikTok connector, Instagram page).
+6. ✅ (code) Unified chat (tab + pop-out window). YouTube: public live chat read without login (unofficial,
+   finds the live from the channel name). TikTok: Euler Stream WebSocket with the user's own API key (stored
+   with DPAPI). Instagram: button only (no API). On-stream sources: chat box, pinned comment, alerts
+   (follows, gifts, members/Super Chats, shares). Auto-connect when live, disconnect 2 min after.
 7. YouTube title/description, update notification, templates, final README, v1.0.0 release.

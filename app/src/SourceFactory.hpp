@@ -6,7 +6,7 @@
 #include <QString>
 
 // Kinds of sources offered in the "Add a source" menu.
-enum class SourceKind { Screen, Window, Camera, Image, Background, Text, Banner, Color, Media, Timer };
+enum class SourceKind { Screen, Window, Camera, Image, Background, Text, Banner, Color, Media, Timer, Chat, Pinned, Alerts };
 
 // Webcam background effects (needs the background-removal plugin).
 enum class BackgroundEffect { None, Blur, Remove };
@@ -25,6 +25,10 @@ obs_source_t *createColor(const QString &name, uint32_t abgr);
 obs_source_t *createText(const QString &name, const QString &text, int size);
 obs_source_t *createBanner(const QString &name, const QString &text);
 obs_source_t *createTimer(const QString &name);
+// Text boxes filled by the chat (see ChatHub).
+obs_source_t *createChatBox(const QString &name);
+obs_source_t *createPinned(const QString &name);
+obs_source_t *createAlerts(const QString &name);
 
 bool backgroundEffectsAvailable();
 BackgroundEffect backgroundEffect(obs_source_t *camera);

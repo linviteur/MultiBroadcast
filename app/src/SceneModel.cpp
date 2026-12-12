@@ -265,6 +265,30 @@ void SceneModel::placeItem(obs_sceneitem_t *item, Layout l, Placement placement)
 		obs_sceneitem_set_crop(item, &crop);
 		break;
 	}
+	case Placement::ChatBox: {
+		info.alignment = OBS_ALIGN_BOTTOM | OBS_ALIGN_LEFT;
+		const float margin = cx * 0.03f;
+		info.pos = {margin, vertical ? cy * 0.47f : cy - cy * 0.12f};
+		if (sw > cx - 2.0f * margin) {
+			info.bounds_type = OBS_BOUNDS_SCALE_INNER;
+			info.bounds = {cx - 2.0f * margin, sh};
+		}
+		break;
+	}
+	case Placement::Pinned: {
+		const float margin = cx * 0.03f;
+		if (vertical) {
+			info.alignment = OBS_ALIGN_TOP;
+			info.pos = {cx / 2.0f, cy * 0.30f};
+		} else {
+			info.pos = {margin, cy * 0.06f};
+		}
+		if (sw > cx - 2.0f * margin) {
+			info.bounds_type = OBS_BOUNDS_SCALE_INNER;
+			info.bounds = {cx - 2.0f * margin, sh};
+		}
+		break;
+	}
 	case Placement::Center:
 		info.alignment = OBS_ALIGN_CENTER;
 		info.pos = {cx / 2.0f, cy / 2.0f};

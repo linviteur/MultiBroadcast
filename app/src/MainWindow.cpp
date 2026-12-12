@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "MainWindow.hpp"
 #include "AppSettings.hpp"
+#include "Chat.hpp"
+#include "ChatPanel.hpp"
 #include "CheckDialog.hpp"
 #include "Dialogs.hpp"
 #include "Health.hpp"
@@ -29,6 +31,7 @@
 #include <QSplitter>
 #include <QStatusBar>
 #include <QStyle>
+#include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
 #include <QUrl>
@@ -197,6 +200,7 @@ QWidget *MainWindow::buildTopBar()
 		CheckDialog d(this);
 		d.exec();
 	});
+	menu->addAction(T("mb.chat.window") + QStringLiteral("…"), this, [this]() { showChatWindow(this); });
 	menu->addAction(T("mb.health.open"), this, [this]() {
 		auto *d = new HealthDialog(this);
 		d->show();
@@ -347,7 +351,8 @@ QWidget *MainWindow::buildLeftColumn()
 		{SourceKind::Screen, "🖥  "},     {SourceKind::Window, "🗔  "}, {SourceKind::Camera, "📷  "},
 		{SourceKind::Image, "🖼  "},      {SourceKind::Background, "🌄  "}, {SourceKind::Text, "🔤  "},
 		{SourceKind::Banner, "📢  "},     {SourceKind::Color, "🎨  "},  {SourceKind::Media, "🎞  "},
-		{SourceKind::Timer, "⏱  "},
+		{SourceKind::Timer, "⏱  "},       {SourceKind::Chat, "💬  "},   {SourceKind::Pinned, "📌  "},
+		{SourceKind::Alerts, "🔔  "},
 	};
 	for (const auto &k : kinds) {
 		const int kind = int(k.first);
@@ -446,13 +451,29 @@ QWidget *MainWindow::buildCenter()
 
 QWidget *MainWindow::buildRightColumn()
 {
-	auto *col = new QFrame(this);
-	col->setObjectName(QStringLiteral("sidePanel"));
-	col->setMinimumWidth(290);
-	auto *v = new QVBoxLayout(col);
-	v->setContentsMargins(12, 12, 12, 12);
-	v->setSpacing(8);
-	v->addWidget(sectionTitle(T("mb.platforms"), col));
+	auto *side = new QFrame(this);
+	side->setObjectName(QStringLiteral("sidePanel"));
+	side->setMinimumWidth(300);
+	auto *sv = new QVBoxLayout(side);
+	sv->setContentsMargins(12, 12, 12, 12);
+	sv->setSpacing(8);
+
+	auto *tabs = new QTabWidget(side);
+	tabs->setObjectName(QStringLiteral("sideTabs"));
+	tabs->setDocumentMode(true);
+	auto *platforms = new QWidget(tabs);
+	auto *pv = new QVBoxLayout(platforms);
+	pv->setContentsMargins(0, 8, 0, 0);
+	pv->setSpacing(8);
+	tabs->addTab(platforms, T("mb.platforms"));
+	auto *chatTab = new QWidget(tabs);
+	auto *cv = new QVBoxLayout(chatTab);
+	cv->setContentsMargins(0, 8, 0, 0);
+	cv->addWidget(new ChatPanel(false, chatTab));
+	tabs->addTab(chatTab, T("mb.chat"));
+	sv->addWidget(tabs, 1);
+	QWidget *col = platforms; // the platform widgets below go in the first tab
+	QVBoxLayout *v = pv;
 
 	auto *scroll = new QScrollArea(col);
 	scroll->setWidgetResizable(true);
@@ -468,7 +489,7 @@ QWidget *MainWindow::buildRightColumn()
 		d.exec();
 	});
 	v->addWidget(guide);
-	return col;
+	return side;
 }
 
 void MainWindow::buildStatusBar()
@@ -615,6 +636,8 @@ void MainWindow::addSource(int kindInt)
 		}
 	}
 	SceneModel::get().addToCurrent(src, SourceFactory::placementFor(kind));
+	if (kind == SourceKind::Chat || kind == SourceKind::Pinned || kind == SourceKind::Alerts)
+		ChatHub::get().refreshAll();
 	for (auto *p : previews)
 		p->selectSource(src);
 	syncSourceSelection(src);

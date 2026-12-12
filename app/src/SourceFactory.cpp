@@ -51,6 +51,12 @@ QString defaultName(SourceKind kind)
 		return T("mb.source.media");
 	case SourceKind::Timer:
 		return T("mb.source.timer");
+	case SourceKind::Chat:
+		return T("mb.source.chat");
+	case SourceKind::Pinned:
+		return T("mb.source.pinned");
+	case SourceKind::Alerts:
+		return T("mb.source.alerts");
 	}
 	return QStringLiteral("Source");
 }
@@ -70,7 +76,12 @@ Placement placementFor(SourceKind kind)
 		return Placement::Camera;
 	case SourceKind::Text:
 	case SourceKind::Timer:
+	case SourceKind::Alerts:
 		return Placement::Title;
+	case SourceKind::Chat:
+		return Placement::ChatBox;
+	case SourceKind::Pinned:
+		return Placement::Pinned;
 	case SourceKind::Banner:
 		return Placement::Banner;
 	}
@@ -166,6 +177,69 @@ obs_source_t *createTimer(const QString &name)
 }
 
 namespace {
+// A text box with a fixed size, so it does not jump around as lines come and go.
+obs_source_t *createBox(const QString &name, const QString &sample, int size, int width, int height,
+			bool background, const char *valign, const char *role)
+{
+	OBSDataAutoRelease s = obs_data_create();
+	OBSDataAutoRelease font = fontData(size);
+	obs_data_set_obj(s, "font", font);
+	obs_data_set_string(s, "text", sample.toUtf8().constData());
+#ifdef _WIN32
+	obs_data_set_int(s, "color", 0xFFFFFF);
+	obs_data_set_bool(s, "outline", true);
+	obs_data_set_int(s, "outline_size", 3);
+	obs_data_set_int(s, "outline_color", 0x000000);
+	obs_data_set_bool(s, "extents", true);
+	obs_data_set_int(s, "extents_cx", width);
+	obs_data_set_int(s, "extents_cy", height);
+	obs_data_set_bool(s, "extents_wrap", true);
+	obs_data_set_string(s, "align", "left");
+	obs_data_set_string(s, "valign", valign);
+	if (background) {
+		obs_data_set_int(s, "bk_color", 0x2A1A12); // BGR: dark blue
+		obs_data_set_int(s, "bk_opacity", 70);
+	}
+#else
+	(void)width;
+	(void)height;
+	(void)background;
+	(void)valign;
+	obs_data_set_bool(s, "outline", true);
+#endif
+	obs_data_set_string(s, "mb_overlay", role);
+	return SceneModel::get().createSource(kTextId, name, s);
+}
+} // namespace
+
+obs_source_t *createChatBox(const QString &name)
+{
+	return createBox(name, QStringLiteral(" "), 34, 700, 420, false, "bottom", "chat");
+}
+
+obs_source_t *createPinned(const QString &name)
+{
+	return createBox(name, QStringLiteral(" "), 40, 900, 130, true, "center", "pinned");
+}
+
+obs_source_t *createAlerts(const QString &name)
+{
+	OBSDataAutoRelease s = obs_data_create();
+	OBSDataAutoRelease font = fontData(64);
+	obs_data_set_obj(s, "font", font);
+	obs_data_set_string(s, "text", " ");
+#ifdef _WIN32
+	obs_data_set_int(s, "color", 0x55DDFF); // BGR: warm yellow
+	obs_data_set_bool(s, "outline", true);
+	obs_data_set_int(s, "outline_size", 6);
+	obs_data_set_int(s, "outline_color", 0x000000);
+	obs_data_set_string(s, "align", "center");
+#endif
+	obs_data_set_string(s, "mb_overlay", "alerts");
+	return SceneModel::get().createSource(kTextId, name, s);
+}
+
+namespace {
 const char *kBgFilterName = "MB Background";
 const char *kBgFilterId = "background_removal";
 } // namespace
@@ -244,6 +318,12 @@ obs_source_t *create(SourceKind kind, const QString &name)
 		return SceneModel::get().createSource("ffmpeg_source", name, s);
 	case SourceKind::Timer:
 		return createTimer(name);
+	case SourceKind::Chat:
+		return createChatBox(name);
+	case SourceKind::Pinned:
+		return createPinned(name);
+	case SourceKind::Alerts:
+		return createAlerts(name);
 	}
 	return nullptr;
 }

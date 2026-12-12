@@ -38,6 +38,10 @@ target_sources(
   PRIVATE
     src/AppSettings.cpp
     src/AppSettings.hpp
+    src/Chat.cpp
+    src/Chat.hpp
+    src/ChatPanel.cpp
+    src/ChatPanel.hpp
     src/CheckDialog.cpp
     src/CheckDialog.hpp
     src/Dialogs.cpp
@@ -70,6 +74,8 @@ target_sources(
     src/Theme.hpp
     src/Timers.cpp
     src/Timers.hpp
+    src/WebSocketClient.cpp
+    src/WebSocketClient.hpp
     src/main.cpp
 )
 

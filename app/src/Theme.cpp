@@ -79,6 +79,9 @@ QListWidget {
 QListWidget::item { padding: 8px 8px; border-radius: 6px; margin: 1px 0; }
 QListWidget::item:hover { background: #262933; }
 QListWidget::item:selected { background: #3d7cff; color: white; }
+#chatList::item { padding: 4px 6px; margin: 0; }
+#chatList::item:selected { background: #2a2d36; color: #ffffff; }
+#pinnedBar { background: #2b2440; border: 1px solid #6a4fd8; border-radius: 6px; }
 #sceneList::item { font-size: 13px; font-weight: 600; padding: 10px 10px; }
 
 QPushButton {

@@ -44,3 +44,8 @@
    Google client ID: loopback OAuth with PKCE, refresh token in DPAPI, videos.update on the active/upcoming
    broadcast, optional auto-apply when going live). Daily update check (GitHub latest release). Global
    hotkeys (RegisterHotKey). Scene templates (just chatting, gaming, tutorial, start/break/end) in EN/FR.
+8. ✅ (code) Tablet remote: built-in HTTP + WebSocket server (Qt sockets, port 4466, off by default, secret code
+   in DPAPI shared by QR code, 10 wrong tries → refused). Web page in Qt resources (EN/FR): per-platform
+   status/timer/health, go live everywhere with a checklist (new TikTok key sent to the PC), stop all,
+   per-platform start/stop, scenes (one scene = both layouts), mixer with meters, noise/ducking, soundboard
+   (12 pads on output channels 20–31, monitored), chat with pin. Tested in Chromium against a mock PC.

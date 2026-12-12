@@ -64,10 +64,14 @@ target_sources(
     src/Panels.hpp
     src/PreviewWidget.cpp
     src/PreviewWidget.hpp
+    src/RemoteServer.cpp
+    src/RemoteServer.hpp
     src/SceneModel.cpp
     src/SceneModel.hpp
     src/SettingsDialog.cpp
     src/SettingsDialog.hpp
+    src/Soundboard.cpp
+    src/Soundboard.hpp
     src/SourceFactory.cpp
     src/SourceFactory.hpp
     src/StreamManager.cpp
@@ -85,6 +89,9 @@ target_sources(
     src/WebSocketClient.cpp
     src/WebSocketClient.hpp
     src/main.cpp
+    src/third_party/qrcodegen.cpp
+    src/third_party/qrcodegen.hpp
+    resources/remote.qrc
 )
 
 target_link_libraries(
@@ -106,6 +113,13 @@ foreach(graphics_library IN ITEMS opengl d3d11)
 endforeach()
 
 set_target_properties(obs-studio PROPERTIES AUTOMOC TRUE AUTOUIC TRUE AUTORCC TRUE)
+
+# Third-party code (MIT): built as is, without our strict warning rules.
+if(MSVC)
+  set_source_files_properties(src/third_party/qrcodegen.cpp PROPERTIES COMPILE_OPTIONS "/W0;/WX-")
+else()
+  set_source_files_properties(src/third_party/qrcodegen.cpp PROPERTIES COMPILE_OPTIONS "-w")
+endif()
 
 if(OS_WINDOWS)
   configure_file(resources/MultiBroadcast.rc.in MultiBroadcast.rc)

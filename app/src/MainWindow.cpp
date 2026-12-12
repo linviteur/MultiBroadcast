@@ -11,8 +11,10 @@
 #include "Lang.hpp"
 #include "Panels.hpp"
 #include "PreviewWidget.hpp"
+#include "RemoteServer.hpp"
 #include "SceneModel.hpp"
 #include "SettingsDialog.hpp"
+#include "Soundboard.hpp"
 #include "SourceFactory.hpp"
 #include "StreamManager.hpp"
 #include "Templates.hpp"
@@ -219,6 +221,14 @@ QWidget *MainWindow::buildTopBar()
 	auto *menu = new QMenu(helpBtn);
 	menu->addAction(T("mb.check.open"), this, [this]() {
 		CheckDialog d(this);
+		d.exec();
+	});
+	menu->addAction(T("mb.remote.title") + QStringLiteral("…"), this, [this]() {
+		RemoteDialog d(this);
+		d.exec();
+	});
+	menu->addAction(T("mb.sb.title") + QStringLiteral("…"), this, [this]() {
+		SoundboardDialog d(this);
 		d.exec();
 	});
 	menu->addAction(T("mb.chat.window") + QStringLiteral("…"), this, [this]() { showChatWindow(this); });

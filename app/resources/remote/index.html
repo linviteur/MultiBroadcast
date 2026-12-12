@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14151a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MultiBroadcast Remote</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div id="conn" class="dot"></div>
+  <div id="chips"></div>
+  <div id="recChip" class="chip rec hidden"></div>
+  <button id="fullBtn" class="icon" title="Full screen">⛶</button>
+</header>
+
+<nav id="tabs">
+  <button data-tab="control" class="active" data-i18n="tab.control"></button>
+  <button data-tab="mixer" data-i18n="tab.mixer"></button>
+  <button data-tab="sounds" data-i18n="tab.sounds"></button>
+  <button data-tab="chat"><span data-i18n="tab.chat"></span> <span id="chatBadge" class="badge hidden"></span></button>
+</nav>
+
+<main>
+  <section id="control" class="tab active">
+    <div class="row big">
+      <button id="goLive" class="btn go" data-i18n="live.go"></button>
+      <button id="stopAll" class="btn stop" data-i18n="live.stop"></button>
+    </div>
+    <div class="row">
+      <button id="recBtn" class="btn small" data-i18n="rec.start"></button>
+      <button id="testBtn" class="btn small" data-i18n="test.start"></button>
+    </div>
+    <div id="problems" class="problems hidden"></div>
+    <h2 data-i18n="platforms"></h2>
+    <div id="dests" class="dests"></div>
+    <h2 data-i18n="scenes"></h2>
+    <div id="scenes" class="scenes"></div>
+    <p class="note" data-i18n="scenes.note"></p>
+  </section>
+
+  <section id="mixer" class="tab">
+    <div class="mixer">
+      <div class="strip" id="strip-mic">
+        <div class="label" data-i18n="mic"></div>
+        <div class="faderwrap"><div class="meter"><div class="fill"></div></div><input type="range" class="fader" min="-60" max="6" step="0.5"></div>
+        <div class="db"></div>
+        <button class="mute" data-i18n="mute"></button>
+      </div>
+      <div class="strip" id="strip-desktop">
+        <div class="label" data-i18n="desktop"></div>
+        <div class="faderwrap"><div class="meter"><div class="fill"></div></div><input type="range" class="fader" min="-60" max="6" step="0.5"></div>
+        <div class="db"></div>
+        <button class="mute" data-i18n="mute"></button>
+      </div>
+      <div class="strip" id="strip-sb">
+        <div class="label" data-i18n="sounds"></div>
+        <div class="faderwrap"><div class="meter off"><div class="fill"></div></div><input type="range" class="fader" min="-40" max="6" step="0.5"></div>
+        <div class="db"></div>
+        <button class="mute" data-i18n="mute"></button>
+      </div>
+      <div class="fx">
+        <h2 data-i18n="fx"></h2>
+        <label class="toggle"><input type="checkbox" id="noise"><span data-i18n="fx.noise"></span></label>
+        <label class="toggle"><input type="checkbox" id="duck"><span data-i18n="fx.duck"></span></label>
+        <p class="note shared" data-i18n="audio.shared"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sounds" class="tab">
+    <div id="pads" class="pads"></div>
+    <div class="row">
+      <button id="sbStop" class="btn small stop" data-i18n="sb.stop"></button>
+    </div>
+    <p class="note" data-i18n="sb.help"></p>
+    <p class="note shared" data-i18n="audio.shared"></p>
+  </section>
+
+  <section id="chat" class="tab">
+    <div class="chatbar">
+      <div id="chatStatus" class="chatstatus"></div>
+      <button id="chatBtn" class="btn small"></button>
+    </div>
+    <div id="pinned" class="pinned hidden"><span id="pinnedText"></span><button id="unpin" class="btn small" data-i18n="unpin"></button></div>
+    <div id="chatList" class="chatlist"></div>
+    <p class="note" data-i18n="chat.help"></p>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="box" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="overlay" class="overlay"><div class="box"><div class="spinner"></div><p id="overlayText"></p></div></div>
+<script src="app.js"></script>
+</body>
+</html>

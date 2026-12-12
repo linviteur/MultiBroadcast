@@ -28,6 +28,7 @@ struct Destination {
 	QString error;
 	int kbps = 0;
 	int dropped = 0;
+	qint64 liveSince = 0; // ms since epoch when this platform went live, 0 if not live
 	uint64_t lastBytes = 0;
 	OBSOutputAutoRelease output;
 	OBSServiceAutoRelease service;

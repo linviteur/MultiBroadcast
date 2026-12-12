@@ -13,6 +13,30 @@ struct Entry {
 
 // clang-format off
 const Entry kStrings[] = {
+	// Milestone 8: tablet remote and soundboard
+	{"mb.remote.title", "Tablet remote", "Télécommande tablette"},
+	{"mb.remote.intro", "Use your tablet or phone as a control panel during your lives: mixer, sounds, scenes, going live per platform, and the chat. It works on your home Wi-Fi only.", "Utilisez votre tablette ou votre téléphone comme panneau de contrôle pendant vos directs : mixage, sons, scènes, direct par plateforme et chat. Cela marche seulement sur le Wi-Fi de la maison."},
+	{"mb.remote.enable", "Allow my tablet to control MultiBroadcast", "Autoriser ma tablette à contrôler MultiBroadcast"},
+	{"mb.remote.steps", "1. Connect the tablet to the same Wi-Fi as this PC.\n2. Open the camera on the tablet and scan the QR code (or type the address in Chrome).\n3. In Chrome's menu, choose \"Add to Home screen\" to open it like an app next time.\nThe first time, Windows may ask whether MultiBroadcast can use the network: allow \"Private networks\".", "1. Connectez la tablette au même Wi-Fi que ce PC.\n2. Ouvrez l'appareil photo de la tablette et scannez le QR code (ou tapez l'adresse dans Chrome).\n3. Dans le menu de Chrome, choisissez « Ajouter à l'écran d'accueil » pour l'ouvrir comme une appli la prochaine fois.\nLa première fois, Windows peut demander si MultiBroadcast peut utiliser le réseau : autorisez « Réseaux privés »."},
+	{"mb.remote.address", "Address: %1", "Adresse : %1"},
+	{"mb.remote.copy", "Copy the link", "Copier le lien"},
+	{"mb.remote.newcode", "New code", "Nouveau code"},
+	{"mb.remote.newcode.confirm", "Make a new code? Tablets connected now are disconnected and must scan the new QR code.", "Créer un nouveau code ? Les tablettes connectées sont déconnectées et devront scanner le nouveau QR code."},
+	{"mb.remote.clients", "Tablets connected: %1", "Tablettes connectées : %1"},
+	{"mb.remote.off", "Turned off.", "Désactivée."},
+	{"mb.remote.nonet", "This PC is not connected to a network.", "Ce PC n'est connecté à aucun réseau."},
+	{"mb.remote.err.listen", "Could not start: %1. Another program may use port 4466.", "Démarrage impossible : %1. Un autre programme utilise peut-être le port 4466."},
+	{"mb.remote.err.unknown", "This platform no longer exists.", "Cette plateforme n'existe plus."},
+	{"mb.remote.err.key", "The key was not saved.", "La clé n'a pas été enregistrée."},
+	{"mb.sb.title", "Soundboard", "Table de sons"},
+	{"mb.sb.help", "Choose up to 12 short sounds. Play them from your tablet (Sounds tab) or with the ▶ buttons here. Everyone on every platform hears them, and so do you.", "Choisissez jusqu'à 12 sons courts. Jouez-les depuis votre tablette (onglet Sons) ou avec les boutons ▶ ici. Tout le monde les entend sur toutes les plateformes, et vous aussi."},
+	{"mb.sb.name", "Name", "Nom"},
+	{"mb.sb.name.ph", "e.g. Applause", "ex. Applaudissements"},
+	{"mb.sb.file", "Sound file", "Fichier son"},
+	{"mb.sb.volume", "Volume", "Volume"},
+	{"mb.sb.test", "Play", "Écouter"},
+	{"mb.sb.filter", "Sounds", "Sons"},
+	{"mb.browse", "Browse…", "Parcourir…"},
 	// Milestone 7: live details, hotkeys, templates, updates
 	{"mb.live.short", "Title", "Titre"},
 	{"mb.live.title", "Live title and description", "Titre et description du direct"},

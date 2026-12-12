@@ -6,6 +6,8 @@
 #include "Timers.hpp"
 #include "Chat.hpp"
 #include "Hotkeys.hpp"
+#include "RemoteServer.hpp"
+#include "Soundboard.hpp"
 #include "Updates.hpp"
 #include "Lang.hpp"
 #include "MainWindow.hpp"
@@ -140,6 +142,8 @@ int main(int argc, char *argv[])
 	ChatHub::get().start();
 	Hotkeys::get().start();
 	UpdateChecker::get().start();
+	Soundboard::get().start();
+	RemoteServer::get().start();
 
 	int ret = 0;
 	bool restart = false;
@@ -153,6 +157,8 @@ int main(int argc, char *argv[])
 	HealthMonitor::get().stop();
 	Ducker::get().stop();
 	TimerService::get().stop();
+	RemoteServer::get().stop();
+	Soundboard::get().stop();
 	ChatHub::get().stop();
 	Hotkeys::get().stop();
 	UpdateChecker::get().stop();

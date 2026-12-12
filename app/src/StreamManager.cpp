@@ -308,6 +308,10 @@ void StreamManager::refreshIdleStates()
 
 void StreamManager::setState(Destination *d, DestState s, const QString &error)
 {
+	if (s == DestState::Live && d->state != DestState::Live && d->liveSince == 0)
+		d->liveSince = QDateTime::currentMSecsSinceEpoch();
+	else if (s != DestState::Live && s != DestState::Reconnecting)
+		d->liveSince = 0;
 	d->state = s;
 	d->error = error;
 	emit destinationStateChanged(d->id);

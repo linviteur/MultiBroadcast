@@ -39,6 +39,10 @@ Passez en direct sur <b>YouTube, TikTok, Instagram</b> (et toute plateforme RTMP
 - Show it **on your stream**, **pin a comment** (double-click it), and show **alerts** for follows, gifts, new members and Super Chats.
 - Instagram does not allow other apps to read live comments: a button opens Instagram instead.
 
+**Tablet remote and soundboard**
+- **Use your Android tablet (or phone) as a control panel** on your home Wi-Fi: go live everywhere (with a pre-live checklist where you paste the new TikTok key), stop all, start/stop each platform, live timer and health per platform, scenes, mixer with level meters, mute, noise reduction, sound pads and the chat (tap to pin). Nothing to install: scan a QR code from **☰ → Tablet remote**.
+- **Soundboard:** up to 12 sounds (applause, jingles…) played on every platform at once (**☰ → Soundboard**).
+
 **Other**
 - **Hotkeys that work everywhere**, even in a game (go live, record, mute mic, next/previous scene, unpin).
 - **Local recording** (MKV or MP4) of either layout or both, in separate files.
@@ -72,6 +76,12 @@ A **stream key** is a secret code that tells a platform "this video is mine". Th
 ### Set the YouTube title automatically (optional)
 Click **📝 Title**. Copy buttons always work. To let the app change the title on YouTube by itself, you need a free Google "client ID" (about 10 minutes, once): the steps are in the window. Google may show "app not verified" because it is your own private client: click *Continue*. You can remove the access any time in your Google account.
 
+### Tablet remote
+1. On the PC: **☰ → Tablet remote**, tick *Allow my tablet…*. If Windows asks, allow **Private networks**.
+2. Tablet on the same Wi-Fi: scan the QR code with the camera, it opens in Chrome. Chrome menu → **Add to Home screen**.
+3. The link holds a secret code. **New code** in the same window disconnects every tablet. The connection is not encrypted, so use it on your home Wi-Fi only, not on public Wi-Fi.
+4. To keep the tablet screen on during a live, set a long screen timeout in Android settings.
+
 ### Troubleshooting
 - **"The platform refused the stream"**: the key is wrong or expired. Paste a fresh one (Instagram and TikTok change it).
 - **Could not connect**: check your internet, the server URL, and that your firewall/antivirus allows MultiBroadcast.
@@ -86,7 +96,7 @@ Click **📝 Title**. Copy buttons always work. To let the app change the title 
 The installer is not signed, so Windows SmartScreen warns the first time. Options: keep clicking *Run anyway* (free), use [SignPath Foundation](https://signpath.org) (free for open-source projects), Azure Artifact Signing (about $10/month), or a classic code-signing certificate (about $200–400/year).
 
 ### License and credits
-MultiBroadcast is free software under the **GNU GPL v2 or later** (see [LICENSE](LICENSE)). It is built on the engine of [OBS Studio](https://obsproject.com) (libobs and its plugins, GPL-2.0-or-later), with FFmpeg, x264 and Qt. Webcam background effects use [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) by Roy Shilkrot (GPL-2.0) with ONNX Runtime. TikTok chat uses the [Euler Stream](https://www.eulerstream.com) service. MultiBroadcast is not affiliated with OBS, YouTube, TikTok, Instagram or Euler Stream.
+MultiBroadcast is free software under the **GNU GPL v2 or later** (see [LICENSE](LICENSE)). It is built on the engine of [OBS Studio](https://obsproject.com) (libobs and its plugins, GPL-2.0-or-later), with FFmpeg, x264 and Qt. Webcam background effects use [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) by Roy Shilkrot (GPL-2.0) with ONNX Runtime. TikTok chat uses the [Euler Stream](https://www.eulerstream.com) service. QR codes are made with [QR Code generator](https://github.com/nayuki/QR-Code-generator) by Project Nayuki (MIT). MultiBroadcast is not affiliated with OBS, YouTube, TikTok, Instagram or Euler Stream.
 
 ---
 
@@ -114,6 +124,10 @@ MultiBroadcast is free software under the **GNU GPL v2 or later** (see [LICENSE]
 - **Un seul chat pour YouTube et TikTok** dans l'appli (ou dans une fenêtre séparée).
 - Affichez-le **sur votre direct**, **épinglez un commentaire** (double-clic), et montrez des **alertes** pour les abonnements, cadeaux, nouveaux membres et Super Chats.
 - Instagram ne permet pas aux autres applis de lire les commentaires du direct : un bouton ouvre Instagram à la place.
+
+**Télécommande tablette et table de sons**
+- **Utilisez votre tablette Android (ou téléphone) comme panneau de contrôle** sur le Wi-Fi de la maison : direct partout (avec une liste de vérification où vous collez la nouvelle clé TikTok), tout arrêter, démarrer/arrêter chaque plateforme, durée et santé du direct par plateforme, scènes, mixage avec vumètres, coupure, réduction du bruit, sons et chat (touchez pour épingler). Rien à installer : scannez un QR code depuis **☰ → Télécommande tablette**.
+- **Table de sons :** jusqu'à 12 sons (applaudissements, jingles…) joués sur toutes les plateformes à la fois (**☰ → Table de sons**).
 
 **Autres**
 - **Raccourcis clavier qui marchent partout**, même en jeu (direct, enregistrement, micro, scène suivante/précédente, désépingler).
@@ -148,6 +162,12 @@ Une **clé de stream** est un code secret qui dit à la plateforme « cette vid�
 ### Mettre le titre YouTube automatiquement (facultatif)
 Cliquez sur **📝 Titre**. Les boutons Copier marchent toujours. Pour que l'appli change le titre sur YouTube toute seule, il faut un « ID client » Google gratuit (environ 10 minutes, une fois) : les étapes sont dans la fenêtre. Google peut afficher « application non validée » car c'est votre propre client privé : cliquez sur *Continuer*. Vous pouvez retirer l'accès à tout moment dans votre compte Google.
 
+### Télécommande tablette
+1. Sur le PC : **☰ → Télécommande tablette**, cochez *Autoriser ma tablette…*. Si Windows le demande, autorisez **Réseaux privés**.
+2. Tablette sur le même Wi-Fi : scannez le QR code avec l'appareil photo, il s'ouvre dans Chrome. Menu de Chrome → **Ajouter à l'écran d'accueil**.
+3. Le lien contient un code secret. **Nouveau code** dans la même fenêtre déconnecte toutes les tablettes. La connexion n'est pas chiffrée : utilisez-la seulement sur le Wi-Fi de la maison, pas sur un Wi-Fi public.
+4. Pour garder l'écran de la tablette allumé pendant un direct, choisissez une longue mise en veille dans les paramètres Android.
+
 ### Dépannage
 - **« La plateforme a refusé le direct »** : la clé est fausse ou expirée. Collez-en une nouvelle (Instagram et TikTok la changent).
 - **Connexion impossible** : vérifiez internet, l'URL du serveur, et que le pare-feu/antivirus autorise MultiBroadcast.
@@ -162,7 +182,7 @@ Cliquez sur **📝 Titre**. Les boutons Copier marchent toujours. Pour que l'app
 L'installateur n'est pas signé : Windows SmartScreen avertit la première fois. Options : continuer avec *Exécuter quand même* (gratuit), [SignPath Foundation](https://signpath.org) (gratuit pour les projets open source), Azure Artifact Signing (environ 10 $/mois), ou un certificat classique (environ 200–400 $/an).
 
 ### Licence et crédits
-MultiBroadcast est un logiciel libre sous licence **GNU GPL v2 ou ultérieure** (voir [LICENSE](LICENSE)). Il utilise le moteur d'[OBS Studio](https://obsproject.com) (libobs et ses plugins, GPL-2.0 ou ultérieure), ainsi que FFmpeg, x264 et Qt. Les effets d'arrière-plan de la webcam utilisent [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) de Roy Shilkrot (GPL-2.0) avec ONNX Runtime. Le chat TikTok utilise le service [Euler Stream](https://www.eulerstream.com). MultiBroadcast n'est affilié ni à OBS, ni à YouTube, TikTok, Instagram ou Euler Stream.
+MultiBroadcast est un logiciel libre sous licence **GNU GPL v2 ou ultérieure** (voir [LICENSE](LICENSE)). Il utilise le moteur d'[OBS Studio](https://obsproject.com) (libobs et ses plugins, GPL-2.0 ou ultérieure), ainsi que FFmpeg, x264 et Qt. Les effets d'arrière-plan de la webcam utilisent [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) de Roy Shilkrot (GPL-2.0) avec ONNX Runtime. Le chat TikTok utilise le service [Euler Stream](https://www.eulerstream.com). Les QR codes sont créés avec [QR Code generator](https://github.com/nayuki/QR-Code-generator) de Project Nayuki (MIT). MultiBroadcast n'est affilié ni à OBS, ni à YouTube, TikTok, Instagram ou Euler Stream.
 
 ---
 

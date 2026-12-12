@@ -62,6 +62,7 @@ QToolTip { border: 1px solid #3a3e4a; padding: 4px; }
 #recButton[recording="true"] { color: #ff3b5c; border-color: #ff3b5c; }
 #topButton[testing="true"] { color: #fbbf24; border-color: #fbbf24; }
 #healthButton { background: transparent; font-weight: 600; }
+#updateButton { background: #2f6b3a; color: white; font-weight: 600; border-radius: 6px; padding: 2px 10px; }
 #primaryButton { background: #6d4aff; color: white; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; }
 #primaryButton:hover { background: #7c5cff; }
 #primaryButton:disabled { background: #3a3550; color: #8a8fa0; }

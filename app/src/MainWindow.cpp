@@ -6,6 +6,8 @@
 #include "CheckDialog.hpp"
 #include "Dialogs.hpp"
 #include "Health.hpp"
+#include "Hotkeys.hpp"
+#include "LiveDetails.hpp"
 #include "Lang.hpp"
 #include "Panels.hpp"
 #include "PreviewWidget.hpp"
@@ -13,7 +15,9 @@
 #include "SettingsDialog.hpp"
 #include "SourceFactory.hpp"
 #include "StreamManager.hpp"
+#include "Templates.hpp"
 #include "Timers.hpp"
+#include "Updates.hpp"
 
 #include <QApplication>
 #include <QCloseEvent>
@@ -133,6 +137,14 @@ MainWindow::MainWindow()
 	connect(&sm, &StreamManager::recordingChanged, this, applyLater);
 	connect(&sm, &StreamManager::testChanged, this, applyLater);
 
+	connect(&sm, &StreamManager::liveChanged, this, [](bool live) {
+		if (live)
+			YouTubeAccount::get().applyOnLive();
+	});
+	connect(&YouTubeAccount::get(), &YouTubeAccount::notice, this,
+		[this](const QString &text) { statusBar()->showMessage(text, 15000); });
+	connect(&Hotkeys::get(), &Hotkeys::triggered, this, &MainWindow::onHotkey);
+
 	setActiveLayout(Layout::Horizontal);
 	refreshScenes();
 	refreshSources();
@@ -186,6 +198,15 @@ QWidget *MainWindow::buildTopBar()
 	connect(liveBtn, &QPushButton::clicked, this, &MainWindow::onGoLive);
 	h->addWidget(liveBtn);
 
+	auto *detailsBtn = new QPushButton(QStringLiteral("📝  ") + T("mb.live.short"), bar);
+	detailsBtn->setObjectName(QStringLiteral("topButton"));
+	detailsBtn->setToolTip(T("mb.live.title"));
+	connect(detailsBtn, &QPushButton::clicked, this, [this]() {
+		LiveDetailsDialog d(this);
+		d.exec();
+	});
+	h->addWidget(detailsBtn);
+
 	auto *settingsBtn = new QPushButton(QStringLiteral("⚙  ") + T("mb.settings"), bar);
 	settingsBtn->setObjectName(QStringLiteral("topButton"));
 	connect(settingsBtn, &QPushButton::clicked, this, &MainWindow::openSettings);
@@ -201,6 +222,10 @@ QWidget *MainWindow::buildTopBar()
 		d.exec();
 	});
 	menu->addAction(T("mb.chat.window") + QStringLiteral("…"), this, [this]() { showChatWindow(this); });
+	menu->addAction(T("mb.live.title") + QStringLiteral("…"), this, [this]() {
+		LiveDetailsDialog d(this);
+		d.exec();
+	});
 	menu->addAction(T("mb.health.open"), this, [this]() {
 		auto *d = new HealthDialog(this);
 		d->show();
@@ -227,6 +252,7 @@ QWidget *MainWindow::buildTopBar()
 	menu->addAction(T("mb.help.logs"), this,
 			[]() { QDesktopServices::openUrl(QUrl::fromLocalFile(AppSettings::logsDir())); });
 	menu->addSeparator();
+	menu->addAction(T("mb.update.checknow"), this, []() { UpdateChecker::get().checkNow(); });
 	menu->addAction(T("mb.help.about"), this, [this]() {
 		QMessageBox box(this);
 		box.setWindowTitle(T("mb.help.about"));
@@ -272,7 +298,8 @@ QWidget *MainWindow::buildLeftColumn()
 	auto *renScene = smallButton(QStringLiteral("✎"), T("mb.rename"), col);
 	auto *upScene = smallButton(QStringLiteral("▲"), T("mb.moveup"), col);
 	auto *downScene = smallButton(QStringLiteral("▼"), T("mb.movedown"), col);
-	connect(addScene, &QPushButton::clicked, this, [this]() {
+	auto *sceneMenu = new QMenu(addScene);
+	sceneMenu->addAction(T("mb.scene.empty"), this, [this]() {
 		bool ok = false;
 		QString n = QInputDialog::getText(this, T("mb.scene.add"), T("mb.scene.name"), QLineEdit::Normal,
 						  QString(), &ok);
@@ -280,6 +307,31 @@ QWidget *MainWindow::buildLeftColumn()
 			return;
 		int idx = SceneModel::get().addScene(n.trimmed());
 		SceneModel::get().setCurrent(idx);
+	});
+	QMenu *tplMenu = sceneMenu->addMenu(T("mb.tpl.menu"));
+	for (const QString &id : Templates::ids()) {
+		tplMenu->addAction(Templates::label(id), this, [this, id]() {
+			if (Templates::add(id) < 0)
+				return;
+			ChatHub::get().refreshAll();
+			// A new webcam needs to be chosen once.
+			for (const OBSSource &src : SceneModel::get().allSources()) {
+				const char *sid = obs_source_get_unversioned_id(src);
+				if (!sid || (strcmp(sid, "dshow_input") != 0 && strcmp(sid, "v4l2_input") != 0))
+					continue;
+				OBSDataAutoRelease st = obs_source_get_settings(src);
+				const char *dev = obs_data_get_string(st, "video_device_id");
+				const char *dev2 = obs_data_get_string(st, "device_id");
+				if ((!dev || !*dev) && (!dev2 || !*dev2)) {
+					QMessageBox::information(this, T("mb.tpl.menu"), T("mb.tpl.choosecam"));
+					openProperties(src);
+				}
+				break;
+			}
+		});
+	}
+	connect(addScene, &QPushButton::clicked, this, [addScene, sceneMenu]() {
+		sceneMenu->exec(addScene->mapToGlobal(QPoint(0, addScene->height())));
 	});
 	connect(delScene, &QPushButton::clicked, this, [this]() {
 		SceneModel &m = SceneModel::get();
@@ -499,6 +551,24 @@ void MainWindow::buildStatusBar()
 	droppedLabel = new QLabel(this);
 	encoderLabel = new QLabel(this);
 	statusBar()->addWidget(new HealthButton(this));
+	auto *updateBtn = new QPushButton(this);
+	updateBtn->setObjectName(QStringLiteral("updateButton"));
+	updateBtn->setCursor(Qt::PointingHandCursor);
+	updateBtn->hide();
+	auto showUpdate = [updateBtn](const QString &version, const QString &) {
+		updateBtn->setText(QStringLiteral("⬆ ") + T("mb.update.available").arg(version));
+		updateBtn->show();
+	};
+	connect(&UpdateChecker::get(), &UpdateChecker::updateAvailable, updateBtn, showUpdate);
+	connect(updateBtn, &QPushButton::clicked, this, [this]() {
+		UpdateChecker &u = UpdateChecker::get();
+		if (QMessageBox::question(this, T("mb.update.title"), T("mb.update.text").arg(u.version())) ==
+		    QMessageBox::Yes)
+			QDesktopServices::openUrl(QUrl(u.pageUrl()));
+	});
+	if (UpdateChecker::get().hasUpdate())
+		showUpdate(UpdateChecker::get().version(), QString());
+	statusBar()->addWidget(updateBtn);
 	statusBar()->addPermanentWidget(encoderLabel);
 	statusBar()->addPermanentWidget(droppedLabel);
 	statusBar()->addPermanentWidget(fpsLabel);
@@ -509,6 +579,27 @@ void MainWindow::buildStatusBar()
 	connect(statusTimer, &QTimer::timeout, this, &MainWindow::updateStatus);
 	statusTimer->start(1000);
 	updateStatus();
+}
+
+void MainWindow::onHotkey(const QString &action)
+{
+	SceneModel &m = SceneModel::get();
+	if (action == QStringLiteral("golive")) {
+		onGoLive();
+	} else if (action == QStringLiteral("record")) {
+		onRecord();
+	} else if (action == QStringLiteral("mute")) {
+		if (obs_source_t *mic = Engine::get().micAudio()) {
+			obs_source_set_muted(mic, !obs_source_muted(mic));
+			statusBar()->showMessage(obs_source_muted(mic) ? T("mb.hotkey.muted") : T("mb.hotkey.unmuted"), 3000);
+		}
+	} else if (action == QStringLiteral("nextscene") && m.count() > 0) {
+		m.setCurrent((m.current() + 1) % m.count());
+	} else if (action == QStringLiteral("prevscene") && m.count() > 0) {
+		m.setCurrent((m.current() + m.count() - 1) % m.count());
+	} else if (action == QStringLiteral("unpin")) {
+		ChatHub::get().unpin();
+	}
 }
 
 void MainWindow::buildShortcuts()

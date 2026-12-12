@@ -5,6 +5,8 @@
 #include "Ducking.hpp"
 #include "Timers.hpp"
 #include "Chat.hpp"
+#include "Hotkeys.hpp"
+#include "Updates.hpp"
 #include "Lang.hpp"
 #include "MainWindow.hpp"
 #include "SceneModel.hpp"
@@ -136,6 +138,8 @@ int main(int argc, char *argv[])
 	Ducker::get().start();
 	TimerService::get().start();
 	ChatHub::get().start();
+	Hotkeys::get().start();
+	UpdateChecker::get().start();
 
 	int ret = 0;
 	bool restart = false;
@@ -150,6 +154,8 @@ int main(int argc, char *argv[])
 	Ducker::get().stop();
 	TimerService::get().stop();
 	ChatHub::get().stop();
+	Hotkeys::get().stop();
+	UpdateChecker::get().stop();
 	StreamManager::get().releaseAll();
 	SceneModel::get().save();
 	SceneModel::get().clear();

@@ -35,6 +35,7 @@ private:
 	QWidget *buildRightColumn();
 	void buildStatusBar();
 	void buildShortcuts();
+	void onHotkey(const QString &action);
 
 	PreviewWidget *preview(Layout l) const { return previews[int(l)]; }
 	PreviewWidget *activePreview() const { return preview(activeLayout); }

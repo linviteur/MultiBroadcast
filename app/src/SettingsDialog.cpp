@@ -4,6 +4,8 @@
 #include "CheckDialog.hpp"
 #include "Ducking.hpp"
 #include "Engine.hpp"
+#include "Hotkeys.hpp"
+#include "Updates.hpp"
 #include "Lang.hpp"
 #include "SceneModel.hpp"
 #include "StreamManager.hpp"
@@ -14,6 +16,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QKeySequenceEdit>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -55,7 +58,30 @@ SettingsDialog::SettingsDialog(QWidget *parent) : QDialog(parent)
 	duckDb->setSuffix(QStringLiteral(" dB"));
 	duckDb->setToolTip(T("mb.audio.duck.tip"));
 	gf->addRow(T("mb.set.duckdb"), duckDb);
+	updateCheck = new QCheckBox(T("mb.update.setting"), general);
+	gf->addRow(QString(), updateCheck);
 	tabs->addTab(general, T("mb.set.general"));
+
+	// Hotkeys
+	auto *keys = new QWidget(tabs);
+	auto *kf = new QFormLayout(keys);
+	auto *kHelp = new QLabel(T("mb.hotkey.help"), keys);
+	kHelp->setWordWrap(true);
+	kHelp->setObjectName(QStringLiteral("hint"));
+	kf->addRow(kHelp);
+	for (const QString &a : Hotkeys::actions()) {
+		auto *row = new QWidget(keys);
+		auto *rh = new QHBoxLayout(row);
+		rh->setContentsMargins(0, 0, 0, 0);
+		auto *edit = new QKeySequenceEdit(Hotkeys::keyFor(a), row);
+		auto *clear = new QPushButton(T("mb.hotkey.clear"), row);
+		connect(clear, &QPushButton::clicked, edit, &QKeySequenceEdit::clear);
+		rh->addWidget(edit, 1);
+		rh->addWidget(clear);
+		kf->addRow(Hotkeys::actionLabel(a), row);
+		hotkeyEdits.insert(a, edit);
+	}
+	tabs->addTab(keys, T("mb.hotkey.tab"));
 
 	// Video
 	auto *video = new QWidget(tabs);
@@ -166,6 +192,7 @@ void SettingsDialog::load()
 	selectData(transition, Engine::get().transitionType());
 	transitionMs->setValue(Engine::get().transitionDuration());
 	duckDb->setValue(Ducker::get().amountDb());
+	updateCheck->setChecked(UpdateChecker::enabled());
 	selectData(hRes, s.value("video/hres", "1920x1080").toString());
 	selectData(vRes, s.value("video/vres", "1080x1920").toString());
 	selectData(fps, AppSettings::fps());
@@ -216,7 +243,17 @@ void SettingsDialog::save()
 	s.setValue("record/folder", recFolder->text());
 	s.setValue("record/format", recFormat->currentData().toString());
 	s.setValue("record/layouts", recLayouts->currentData().toString());
+	s.setValue("update/check", updateCheck->isChecked());
+	for (auto it = hotkeyEdits.begin(); it != hotkeyEdits.end(); ++it)
+		Hotkeys::setKeyFor(it.key(), it.value()->keySequence());
 	s.sync();
+	const QStringList taken = Hotkeys::get().reload();
+	if (!taken.isEmpty()) {
+		QStringList names;
+		for (const QString &a : taken)
+			names << Hotkeys::actionLabel(a);
+		QMessageBox::warning(this, T("mb.hotkey.tab"), T("mb.hotkey.taken").arg(names.join(QStringLiteral(", "))));
+	}
 
 	applyVideoSettings(this);
 }

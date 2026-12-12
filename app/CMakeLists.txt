@@ -52,8 +52,12 @@ target_sources(
     src/Engine.hpp
     src/Health.cpp
     src/Health.hpp
+    src/Hotkeys.cpp
+    src/Hotkeys.hpp
     src/Lang.cpp
     src/Lang.hpp
+    src/LiveDetails.cpp
+    src/LiveDetails.hpp
     src/MainWindow.cpp
     src/MainWindow.hpp
     src/Panels.cpp
@@ -71,9 +75,13 @@ target_sources(
     src/SystemCheck.cpp
     src/SystemCheck.hpp
     src/Theme.cpp
+    src/Templates.cpp
+    src/Templates.hpp
     src/Theme.hpp
     src/Timers.cpp
     src/Timers.hpp
+    src/Updates.cpp
+    src/Updates.hpp
     src/WebSocketClient.cpp
     src/WebSocketClient.hpp
     src/main.cpp

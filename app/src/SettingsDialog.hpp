@@ -2,11 +2,13 @@
 #pragma once
 
 #include <QDialog>
+#include <QHash>
 
 class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QKeySequenceEdit;
 class QSpinBox;
 
 // Applies the resolutions / FPS saved in AppSettings to the engine if they
@@ -39,5 +41,7 @@ private:
 	QComboBox *transition;
 	QSpinBox *transitionMs;
 	QSpinBox *duckDb;
+	QCheckBox *updateCheck;
+	QHash<QString, QKeySequenceEdit *> hotkeyEdits;
 	bool langChanged = false;
 };

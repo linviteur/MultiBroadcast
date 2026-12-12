@@ -40,4 +40,7 @@
    finds the live from the channel name). TikTok: Euler Stream WebSocket with the user's own API key (stored
    with DPAPI). Instagram: button only (no API). On-stream sources: chat box, pinned comment, alerts
    (follows, gifts, members/Super Chats, shares). Auto-connect when live, disconnect 2 min after.
-7. YouTube title/description, update notification, templates, final README, v1.0.0 release.
+7. ✅ (code) Live title/description window (copy buttons + optional YouTube account link with the user's own
+   Google client ID: loopback OAuth with PKCE, refresh token in DPAPI, videos.update on the active/upcoming
+   broadcast, optional auto-apply when going live). Daily update check (GitHub latest release). Global
+   hotkeys (RegisterHotKey). Scene templates (just chatting, gaming, tutorial, start/break/end) in EN/FR.

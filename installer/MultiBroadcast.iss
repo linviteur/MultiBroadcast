@@ -57,7 +57,13 @@ Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}\bin\64bit"; Tasks: desktopicon
 
 [Run]
+; Lets the tablet remote work on the home Wi-Fi (private networks only) without a Windows Firewall prompt.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""MultiBroadcast tablet remote"""; Flags: runhidden waituntilterminated
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""MultiBroadcast tablet remote"" dir=in action=allow protocol=TCP localport=4466 program=""{app}\{#AppExe}"" profile=private enable=yes"; Flags: runhidden waituntilterminated
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; WorkingDir: "{app}\bin\64bit"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""MultiBroadcast tablet remote"""; Flags: runhidden waituntilterminated; RunOnceId: "DelFirewallRule"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

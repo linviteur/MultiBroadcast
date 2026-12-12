@@ -9,26 +9,43 @@ Passez en direct sur <b>YouTube, TikTok, Instagram</b> (et toute plateforme RTMP
 
 <p align="center"><a href="#english">English</a> · <a href="#français">Français</a></p>
 
-> ⚠️ **Status: early development (milestones 1–2).** Things will change quickly.
-> **État : début de développement (étapes 1–2).** Les choses vont évoluer rapidement.
+> ⚠️ **Version 1.0 – first public version.** Please report problems in [Issues](https://github.com/linviteur/MultiBroadcast/issues).
+> **Version 1.0 – première version publique.** Signalez les problèmes dans [Issues](https://github.com/linviteur/MultiBroadcast/issues).
 
 ---
 
 ## English
 
 ### Features
-- **Multistreaming:** YouTube, TikTok, Instagram and "custom RTMP" platforms at the same time. Turn each one on or off separately, with its own status (live, connecting, error), automatic reconnection and a **Reconnect** button.
-- **Two layouts at once:** a **horizontal 16:9** layout (YouTube) and a **vertical 9:16** layout (TikTok, Instagram). They use the same sources, but you arrange each layout separately.
-- **Scenes:** "Starting soon", "Main", "Break", "Ending" are created for you. Switch with one click (or Ctrl+1…9) with a smooth transition.
-- **Sources:** entire screen, one window, webcam, pictures, background picture, text/titles, scrolling banner, color, video file.
-- **Edit with the mouse:** click a source in a preview, drag to move, drag a corner to resize, Alt + drag a corner to crop. Arrow keys nudge it.
-- **Audio:** microphone (with noise reduction) and desktop audio, each with a level meter, volume and mute (Ctrl+M mutes the mic).
-- **GPU encoding** (NVIDIA, AMD, Intel) chosen automatically, with x264 (processor) as a fallback.
-- **Local recording** (MKV or MP4) of the 16:9 layout, the 9:16 layout, or both.
-- **Stream keys are encrypted** on your PC (Windows DPAPI) and a **built-in guide** explains how to get them.
-- Interface in **English and French**.
+**Going live**
+- **Multistreaming:** YouTube, TikTok, Instagram and "custom RTMP" platforms at the same time. Turn each one on or off, with its own status (live, connecting, error), automatic reconnection and a **Reconnect** button.
+- **Two layouts at once:** **horizontal 16:9** (YouTube) and **vertical 9:16** (TikTok, Instagram), with the same sources arranged separately.
+- Big **Go Live** button with a 3-2-1 countdown, and a confirmation before ending the live.
+- **Test mode:** a one-minute run that sends nothing to the platforms, then a report (is your PC fast enough?).
+- **Check my PC and connection:** measures your upload speed and recommends resolution, FPS and bitrates.
+- **Stream health window:** dropped frames, PC load and network per platform, explained in plain words.
+- **GPU encoding** (NVIDIA, AMD, Intel) chosen automatically, x264 as a fallback.
+- **Live title and description:** write them once, copy them for each app, or let the app set them on YouTube (optional, see below).
 
-Coming in the next milestones: upload-speed / PC test with recommended settings, unified chat (YouTube, TikTok, Instagram) with an on-stream overlay, alerts, timers, webcam background blur/removal, automatic update check.
+**Production**
+- **Scenes** with smooth transitions, plus **templates**: Just chatting, Gaming, Tutorial, Starting soon / Break / Ending (in English or French).
+- **Sources:** screen, window, webcam, pictures, text, scrolling banner, color, video file, **timers** (countdown, until a time, live duration, clock).
+- **Webcam background blur or removal** (no green screen needed).
+- **Edit with the mouse** in both previews: move, resize, crop (Alt + drag).
+- **Audio:** microphone with noise reduction, desktop sound, level meters, and **"Lower when I talk"** (music gets quieter while you speak).
+
+**Chat**
+- **One chat for YouTube and TikTok** in the app (or in a separate window).
+- Show it **on your stream**, **pin a comment** (double-click it), and show **alerts** for follows, gifts, new members and Super Chats.
+- Instagram does not allow other apps to read live comments: a button opens Instagram instead.
+
+**Other**
+- **Hotkeys that work everywhere**, even in a game (go live, record, mute mic, next/previous scene, unpin).
+- **Local recording** (MKV or MP4) of either layout or both, in separate files.
+- **Export / import your setup** (scenes and settings) to move to another PC.
+- **Update notice** when a new version is out (nothing installs by itself).
+- **Stream keys and API keys are encrypted** on your PC (Windows DPAPI), with a **built-in guide** to find your keys.
+- Interface in **English and French**.
 
 ### Install
 1. Open the [**Releases**](https://github.com/linviteur/MultiBroadcast/releases) page and download `MultiBroadcast-Setup-x.y.z.exe`.
@@ -47,37 +64,64 @@ A **stream key** is a secret code that tells a platform "this video is mine". Th
 | Instagram | [instagram.com](https://www.instagram.com) → + Create → Live video | Professional account. New key for every live; keep the browser tab open. |
 | Other | The platform's "streaming software / encoder" settings | Any `rtmp://` or `rtmps://` URL + key. |
 
+### Chat setup
+- **YouTube:** in the **Chat** tab, click ⚙ and type your channel name (like `@mychannel`). No login is needed: the app finds your live and reads its public chat.
+- **TikTok:** TikTok has no public way to read the chat, so the app uses [Euler Stream](https://www.eulerstream.com), a separate service. Create a free account there, copy your **API key** and paste it in ⚙ with your TikTok name. The free plan has limits.
+- Both are **unofficial**: if YouTube or TikTok change their website, the chat may stop working until an update fixes it. Your live itself is not affected.
+
+### Set the YouTube title automatically (optional)
+Click **📝 Title**. Copy buttons always work. To let the app change the title on YouTube by itself, you need a free Google "client ID" (about 10 minutes, once): the steps are in the window. Google may show "app not verified" because it is your own private client: click *Continue*. You can remove the access any time in your Google account.
+
 ### Troubleshooting
 - **"The platform refused the stream"**: the key is wrong or expired. Paste a fresh one (Instagram and TikTok change it).
 - **Could not connect**: check your internet, the server URL, and that your firewall/antivirus allows MultiBroadcast.
 - **Dropped frames / choppy live**: your upload is too slow for all platforms at once. Lower the bitrates in **Settings → Streaming** (the window shows the upload speed you need), or turn one platform off.
 - **Encoder error**: in **Settings → Streaming**, choose another encoder (e.g. "x264").
 - **Black screen capture**: on laptops with two graphics cards, Windows may need MultiBroadcast set to the same GPU as the screen (Windows Settings → Display → Graphics).
+- **Chat not connecting**: check the name in the Chat ⚙ window. For TikTok, "API key refused" means the Euler Stream key is wrong.
+- **A hotkey does not work**: another program uses it. Choose another one in **Settings → Hotkeys**.
 - **Logs**: ☰ → Open log files folder. Attach the latest file when reporting a problem in [Issues](https://github.com/linviteur/MultiBroadcast/issues).
 
 ### Code signing / SmartScreen
 The installer is not signed, so Windows SmartScreen warns the first time. Options: keep clicking *Run anyway* (free), use [SignPath Foundation](https://signpath.org) (free for open-source projects), Azure Artifact Signing (about $10/month), or a classic code-signing certificate (about $200–400/year).
 
 ### License and credits
-MultiBroadcast is free software under the **GNU GPL v2 or later** (see [LICENSE](LICENSE)). It is built on the engine of [OBS Studio](https://obsproject.com) (libobs and its plugins, GPL-2.0-or-later), with FFmpeg, x264 and Qt. MultiBroadcast is not affiliated with OBS, YouTube, TikTok or Instagram.
+MultiBroadcast is free software under the **GNU GPL v2 or later** (see [LICENSE](LICENSE)). It is built on the engine of [OBS Studio](https://obsproject.com) (libobs and its plugins, GPL-2.0-or-later), with FFmpeg, x264 and Qt. Webcam background effects use [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) by Roy Shilkrot (GPL-2.0) with ONNX Runtime. TikTok chat uses the [Euler Stream](https://www.eulerstream.com) service. MultiBroadcast is not affiliated with OBS, YouTube, TikTok, Instagram or Euler Stream.
 
 ---
 
 ## Français
 
 ### Fonctionnalités
-- **Multidiffusion :** YouTube, TikTok, Instagram et plateformes « RTMP personnalisé » en même temps. Chaque plateforme s'active séparément, avec son propre état (en direct, connexion, erreur), une reconnexion automatique et un bouton **Reconnecter**.
-- **Deux dispositions à la fois :** **horizontale 16:9** (YouTube) et **verticale 9:16** (TikTok, Instagram). Elles utilisent les mêmes sources, mais vous organisez chacune séparément.
-- **Scènes :** « Ça commence bientôt », « Principal », « Pause », « Fin » sont créées pour vous. Changez en un clic (ou Ctrl+1…9) avec une transition douce.
-- **Sources :** écran entier, une fenêtre, webcam, images, image de fond, texte/titres, bandeau défilant, couleur, fichier vidéo.
-- **Modification à la souris :** cliquez une source dans un aperçu, glissez pour la déplacer, tirez un coin pour la redimensionner, Alt + tirer un coin pour rogner. Les flèches du clavier l'ajustent.
-- **Audio :** micro (avec réduction du bruit) et son du PC, chacun avec vumètre, volume et coupure (Ctrl+M coupe le micro).
-- **Encodage par la carte graphique** (NVIDIA, AMD, Intel) choisi automatiquement, avec x264 (processeur) en secours.
-- **Enregistrement local** (MKV ou MP4) de la disposition 16:9, 9:16, ou des deux.
-- **Clés de stream chiffrées** sur votre PC (DPAPI Windows) et **guide intégré** pour les obtenir.
-- Interface en **anglais et français**.
+**Passer en direct**
+- **Multidiffusion :** YouTube, TikTok, Instagram et plateformes « RTMP personnalisé » en même temps. Chaque plateforme s'active séparément, avec son état (en direct, connexion, erreur), une reconnexion automatique et un bouton **Reconnecter**.
+- **Deux dispositions à la fois :** **horizontale 16:9** (YouTube) et **verticale 9:16** (TikTok, Instagram), avec les mêmes sources placées séparément.
+- Gros bouton **Passer en direct** avec un compte à rebours 3-2-1, et une confirmation avant d'arrêter.
+- **Mode test :** une minute d'essai sans rien envoyer aux plateformes, puis un rapport (votre PC suit-il ?).
+- **Vérifier mon PC et ma connexion :** mesure votre débit montant et conseille la résolution, les FPS et les débits.
+- **Fenêtre santé du direct :** images perdues, charge du PC et réseau par plateforme, expliqués simplement.
+- **Encodage par la carte graphique** (NVIDIA, AMD, Intel) choisi automatiquement, x264 en secours.
+- **Titre et description du direct :** écrivez-les une fois, copiez-les dans chaque appli, ou laissez l'appli les mettre sur YouTube (facultatif, voir plus bas).
 
-Dans les prochaines étapes : test du débit et du PC avec réglages conseillés, chat unifié (YouTube, TikTok, Instagram) avec affichage sur le direct, alertes, minuteurs, flou/suppression de l'arrière-plan de la webcam, vérification des mises à jour.
+**Réalisation**
+- **Scènes** avec transitions douces, et **modèles** : Discussion, Jeu, Tutoriel, Ça commence bientôt / Pause / Fin (en français ou en anglais).
+- **Sources :** écran, fenêtre, webcam, images, texte, bandeau défilant, couleur, vidéo, **minuteurs** (compte à rebours, jusqu'à une heure, durée du direct, horloge).
+- **Flou ou suppression de l'arrière-plan de la webcam** (sans fond vert).
+- **Modification à la souris** dans les deux aperçus : déplacer, redimensionner, rogner (Alt + glisser).
+- **Audio :** micro avec réduction du bruit, son du PC, vumètres, et **« Baisser quand je parle »** (la musique baisse quand vous parlez).
+
+**Chat**
+- **Un seul chat pour YouTube et TikTok** dans l'appli (ou dans une fenêtre séparée).
+- Affichez-le **sur votre direct**, **épinglez un commentaire** (double-clic), et montrez des **alertes** pour les abonnements, cadeaux, nouveaux membres et Super Chats.
+- Instagram ne permet pas aux autres applis de lire les commentaires du direct : un bouton ouvre Instagram à la place.
+
+**Autres**
+- **Raccourcis clavier qui marchent partout**, même en jeu (direct, enregistrement, micro, scène suivante/précédente, désépingler).
+- **Enregistrement local** (MKV ou MP4) d'une disposition ou des deux, en fichiers séparés.
+- **Exporter / importer votre configuration** (scènes et réglages) pour changer de PC.
+- **Avis de mise à jour** quand une nouvelle version sort (rien ne s'installe tout seul).
+- **Clés de stream et clés API chiffrées** sur votre PC (DPAPI Windows), avec un **guide intégré** pour trouver vos clés.
+- Interface en **français et anglais**.
 
 ### Installation
 1. Ouvrez la page [**Releases**](https://github.com/linviteur/MultiBroadcast/releases) et téléchargez `MultiBroadcast-Setup-x.y.z.exe`.
@@ -96,19 +140,29 @@ Une **clé de stream** est un code secret qui dit à la plateforme « cette vid�
 | Instagram | [instagram.com](https://www.instagram.com) → + Créer → Vidéo en direct | Compte professionnel. Nouvelle clé à chaque direct ; gardez l'onglet ouvert. |
 | Autre | Réglages « logiciel de streaming / encodeur » de la plateforme | Toute URL `rtmp://` ou `rtmps://` + clé. |
 
+### Réglage du chat
+- **YouTube :** dans l'onglet **Chat**, cliquez sur ⚙ et tapez le nom de votre chaîne (comme `@machaine`). Pas besoin de connexion : l'appli trouve votre direct et lit son chat public.
+- **TikTok :** TikTok n'a pas de moyen public de lire le chat, l'appli utilise donc [Euler Stream](https://www.eulerstream.com), un service à part. Créez-y un compte gratuit, copiez votre **clé API** et collez-la dans ⚙ avec votre nom TikTok. L'offre gratuite a des limites.
+- Les deux sont **non officiels** : si YouTube ou TikTok changent leur site, le chat peut s'arrêter jusqu'à une mise à jour. Votre direct, lui, n'est pas touché.
+
+### Mettre le titre YouTube automatiquement (facultatif)
+Cliquez sur **📝 Titre**. Les boutons Copier marchent toujours. Pour que l'appli change le titre sur YouTube toute seule, il faut un « ID client » Google gratuit (environ 10 minutes, une fois) : les étapes sont dans la fenêtre. Google peut afficher « application non validée » car c'est votre propre client privé : cliquez sur *Continuer*. Vous pouvez retirer l'accès à tout moment dans votre compte Google.
+
 ### Dépannage
 - **« La plateforme a refusé le direct »** : la clé est fausse ou expirée. Collez-en une nouvelle (Instagram et TikTok la changent).
 - **Connexion impossible** : vérifiez internet, l'URL du serveur, et que le pare-feu/antivirus autorise MultiBroadcast.
 - **Images perdues / direct saccadé** : votre débit montant est trop faible pour toutes les plateformes. Baissez les débits dans **Paramètres → Diffusion** (la fenêtre indique le débit nécessaire), ou désactivez une plateforme.
 - **Erreur d'encodeur** : dans **Paramètres → Diffusion**, choisissez un autre encodeur (par ex. « x264 »).
 - **Capture d'écran noire** : sur les PC portables à deux cartes graphiques, réglez MultiBroadcast sur la même carte que l'écran (Paramètres Windows → Affichage → Graphiques).
+- **Le chat ne se connecte pas** : vérifiez le nom dans la fenêtre ⚙ du Chat. Pour TikTok, « clé API refusée » veut dire que la clé Euler Stream est fausse.
+- **Un raccourci ne marche pas** : un autre programme l'utilise. Choisissez-en un autre dans **Paramètres → Raccourcis**.
 - **Journaux** : ☰ → Ouvrir le dossier des journaux. Joignez le dernier fichier pour signaler un problème dans [Issues](https://github.com/linviteur/MultiBroadcast/issues).
 
 ### Signature du code / SmartScreen
 L'installateur n'est pas signé : Windows SmartScreen avertit la première fois. Options : continuer avec *Exécuter quand même* (gratuit), [SignPath Foundation](https://signpath.org) (gratuit pour les projets open source), Azure Artifact Signing (environ 10 $/mois), ou un certificat classique (environ 200–400 $/an).
 
 ### Licence et crédits
-MultiBroadcast est un logiciel libre sous licence **GNU GPL v2 ou ultérieure** (voir [LICENSE](LICENSE)). Il utilise le moteur d'[OBS Studio](https://obsproject.com) (libobs et ses plugins, GPL-2.0 ou ultérieure), ainsi que FFmpeg, x264 et Qt. MultiBroadcast n'est affilié ni à OBS, ni à YouTube, TikTok ou Instagram.
+MultiBroadcast est un logiciel libre sous licence **GNU GPL v2 ou ultérieure** (voir [LICENSE](LICENSE)). Il utilise le moteur d'[OBS Studio](https://obsproject.com) (libobs et ses plugins, GPL-2.0 ou ultérieure), ainsi que FFmpeg, x264 et Qt. Les effets d'arrière-plan de la webcam utilisent [obs-backgroundremoval](https://github.com/royshil/obs-backgroundremoval) de Roy Shilkrot (GPL-2.0) avec ONNX Runtime. Le chat TikTok utilise le service [Euler Stream](https://www.eulerstream.com). MultiBroadcast n'est affilié ni à OBS, ni à YouTube, TikTok, Instagram ou Euler Stream.
 
 ---
 
